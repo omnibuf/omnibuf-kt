@@ -297,50 +297,58 @@ public class OmniBufTestEditions2023 {
 
     public fun encodeInto(enc: WireEncoder, deterministic: Boolean = false) {
         if (hasExplicitInt()) {
-            enc.writeSint32(1, _explicitInt)
+            enc.writeSint321BTag((35).toByte(), _explicitInt)
         }
         if (hasExplicitBool()) {
-            enc.writeBool(2, _explicitBool)
+            enc.writeBool1BTag((69).toByte(), (71).toByte(), _explicitBool)
         }
         if (hasExplicitString()) {
-            enc.writeString(3, _explicitString)
+            enc.writeString1BTag((117).toByte(), _explicitString)
         }
         if (hasExplicitBytes()) {
             enc.writeBytes(4, _explicitBytes)
         }
         if (hasExplicitDouble()) {
-            enc.writeFloat64(5, _explicitDouble)
+            enc.writeFloat641BTag((-77).toByte(), _explicitDouble)
         }
         if (hasStatus()) {
-            enc.writeSint32(6, _status)
+            enc.writeSint321BTag((-61).toByte(), _status)
         }
         if (_implicitCount != 0) {
-            enc.writeSint32(7, _implicitCount)
+            enc.writeSint321BTag((-29).toByte(), _implicitCount)
         }
         if (_implicitFlag) {
-            enc.writeBool(8, _implicitFlag)
+            enc.writeBool2BTag((522).toShort(), (526).toShort(), _implicitFlag)
         }
         getChild()?.let { sub ->
-            val tok = enc.beginSubMsgFast(9)
+            val tok = enc.beginSubMsg2BTag((626).toShort())
             sub.encodeInto(enc, deterministic)
             enc.endContainerAt(tok)
         }
         getDelimitedChild()?.let { sub ->
-            val tok = enc.beginSubMsgFast(10)
+            val tok = enc.beginSubMsg2BTag((690).toShort())
             sub.encodeInto(enc, deterministic)
             enc.endContainerAt(tok)
         }
         if (_packedVals.isNotEmpty()) {
-            val tok = enc.beginTypedArrayFast(11, WireType.WIRE_SINT, _packedVals.size)
-            for (elem in _packedVals) {
-                enc.writeVarint(PrefixVarint.encodeZigZag32(elem))
+            val tok = enc.beginTypedArray2BTag((758).toShort(), WireType.WIRE_SINT.toByte(), _packedVals.size)
+            val list = _packedVals
+            var i = 0
+            val n = list.size
+            while (i < n) {
+                enc.writeVarint(PrefixVarint.encodeZigZag32(list[i]))
+                i++
             }
             enc.endContainerAt(tok)
         }
         if (_expandedVals.isNotEmpty()) {
-            val tok = enc.beginTypedArrayFast(12, WireType.WIRE_SINT, _expandedVals.size)
-            for (elem in _expandedVals) {
-                enc.writeVarint(PrefixVarint.encodeZigZag32(elem))
+            val tok = enc.beginTypedArray2BTag((822).toShort(), WireType.WIRE_SINT.toByte(), _expandedVals.size)
+            val list = _expandedVals
+            var i = 0
+            val n = list.size
+            while (i < n) {
+                enc.writeVarint(PrefixVarint.encodeZigZag32(list[i]))
+                i++
             }
             enc.endContainerAt(tok)
         }
@@ -353,16 +361,16 @@ public class OmniBufTestEditions2023 {
             enc.endContainerAt(tok)
         }
         if (hasChoiceInt()) {
-            enc.writeSint32(14, _choiceInt)
+            enc.writeSint322BTag((902).toShort(), _choiceInt)
         }
         if (hasChoiceText()) {
-            enc.writeString(15, _choiceText)
+            enc.writeString2BTag((1002).toShort(), _choiceText)
         }
         if (hasChoiceFlag()) {
-            enc.writeBool(16, _choiceFlag)
+            enc.writeBool2BTag((1034).toShort(), (1038).toShort(), _choiceFlag)
         }
         getChoiceChild()?.let { sub ->
-            val tok = enc.beginSubMsgFast(17)
+            val tok = enc.beginSubMsg2BTag((1138).toShort())
             sub.encodeInto(enc, deterministic)
             enc.endContainerAt(tok)
         }
@@ -468,6 +476,7 @@ public class OmniBufTestEditions2023 {
                             if (_packedVals.size.toLong() + cnt.toLong() > dec.maxCollectionElements.toLong()) {
                                 throw OmniBufException("omnibuf: accumulated WireArray count exceeds maxCollectionElements")
                             }
+                            _packedVals.ensureCapacity(_packedVals.size + cnt)
                             for (i in 0 until cnt) {
                                 _packedVals.add(dec.readSint32())
                             }
@@ -486,6 +495,7 @@ public class OmniBufTestEditions2023 {
                             if (_expandedVals.size.toLong() + cnt.toLong() > dec.maxCollectionElements.toLong()) {
                                 throw OmniBufException("omnibuf: accumulated WireArray count exceeds maxCollectionElements")
                             }
+                            _expandedVals.ensureCapacity(_expandedVals.size + cnt)
                             for (i in 0 until cnt) {
                                 _expandedVals.add(dec.readSint32())
                             }
@@ -1006,17 +1016,17 @@ public class OpaqueTestEditions2023(
         when (fnum) {
             1 -> {
                 if (_present_explicitInt) {
-                    enc.writeSint32(1, _val_explicitInt)
+                    enc.writeSint321BTag((35).toByte(), _val_explicitInt)
                 }
             }
             2 -> {
                 if (_present_explicitBool) {
-                    enc.writeBool(2, _val_explicitBool)
+                    enc.writeBool1BTag((69).toByte(), (71).toByte(), _val_explicitBool)
                 }
             }
             3 -> {
                 if (_present_explicitString) {
-                    enc.writeString(3, _val_explicitString)
+                    enc.writeString1BTag((117).toByte(), _val_explicitString)
                 }
             }
             4 -> {
@@ -1026,22 +1036,22 @@ public class OpaqueTestEditions2023(
             }
             5 -> {
                 if (_present_explicitDouble) {
-                    enc.writeFloat64(5, _val_explicitDouble)
+                    enc.writeFloat641BTag((-77).toByte(), _val_explicitDouble)
                 }
             }
             6 -> {
                 if (_present_status) {
-                    enc.writeSint32(6, _val_status)
+                    enc.writeSint321BTag((-61).toByte(), _val_status)
                 }
             }
             7 -> {
                 if (_present_implicitCount && _val_implicitCount != 0) {
-                    enc.writeSint32(7, _val_implicitCount)
+                    enc.writeSint321BTag((-29).toByte(), _val_implicitCount)
                 }
             }
             8 -> {
                 if (_present_implicitFlag && _val_implicitFlag) {
-                    enc.writeBool(8, _val_implicitFlag)
+                    enc.writeBool2BTag((522).toShort(), (526).toShort(), _val_implicitFlag)
                 }
             }
             9 -> {
@@ -1093,17 +1103,17 @@ public class OpaqueTestEditions2023(
             }
             14 -> {
                 if (_present_choiceInt) {
-                    enc.writeSint32(14, _val_choiceInt)
+                    enc.writeSint322BTag((902).toShort(), _val_choiceInt)
                 }
             }
             15 -> {
                 if (_present_choiceText) {
-                    enc.writeString(15, _val_choiceText)
+                    enc.writeString2BTag((1002).toShort(), _val_choiceText)
                 }
             }
             16 -> {
                 if (_present_choiceFlag) {
-                    enc.writeBool(16, _val_choiceFlag)
+                    enc.writeBool2BTag((1034).toShort(), (1038).toShort(), _val_choiceFlag)
                 }
             }
             17 -> {

@@ -7,6 +7,15 @@ internal actual fun platformEncodeUtf8Strict(s: String): ByteArray {
     return out
 }
 
+internal actual fun platformEncodeUtf8Into(s: String, dst: ByteArray, dstPos: Int): Int =
+    Utf8Codec.encodeStrictInto(s, dst, dstPos) - dstPos
+
+internal actual fun platformWriteStringDirect(dst: ByteArray, pos: Int, s: String): Int {
+    val utf8Len = Utf8Codec.utf8ByteLength(s)
+    val p = PrefixVarint.writeUint32(dst, pos, utf8Len)
+    return Utf8Codec.encodeStrictInto(s, dst, p)
+}
+
 internal actual fun platformDecodeAscii(buf: ByteArray, off: Int, len: Int): String {
     val chars = CharArray(len)
     for (i in 0 until len) {

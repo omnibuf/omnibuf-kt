@@ -138,31 +138,31 @@ public class OmniBufConformanceRequest {
 
     public fun encodeInto(enc: WireEncoder, deterministic: Boolean = false) {
         if (_testName.isNotEmpty()) {
-            enc.writeString(1, _testName)
+            enc.writeString1BTag((53).toByte(), _testName)
         }
         if (_messageType.isNotEmpty()) {
-            enc.writeString(2, _messageType)
+            enc.writeString1BTag((85).toByte(), _messageType)
         }
         if (_tier != 0) {
-            enc.writeSint32(3, _tier)
+            enc.writeSint321BTag((99).toByte(), _tier)
         }
         if (_requestedOutputFormat != 0) {
-            enc.writeSint32(4, _requestedOutputFormat)
+            enc.writeSint321BTag((-125).toByte(), _requestedOutputFormat)
         }
         if (_omnibufPayload.isNotEmpty()) {
             enc.writeBytes(5, _omnibufPayload)
         }
         if (_jsonPayload.isNotEmpty()) {
-            enc.writeString(6, _jsonPayload)
+            enc.writeString1BTag((-43).toByte(), _jsonPayload)
         }
         if (_selfDescribing) {
-            enc.writeBool(7, _selfDescribing)
+            enc.writeBool1BTag((-27).toByte(), (-25).toByte(), _selfDescribing)
         }
         if (_testOpaqueSplice) {
-            enc.writeBool(8, _testOpaqueSplice)
+            enc.writeBool2BTag((522).toShort(), (526).toShort(), _testOpaqueSplice)
         }
         if (_testOpaqueSpliceShrink) {
-            enc.writeBool(9, _testOpaqueSpliceShrink)
+            enc.writeBool2BTag((586).toShort(), (590).toShort(), _testOpaqueSpliceShrink)
         }
     }
 
@@ -472,22 +472,22 @@ public class OpaqueConformanceRequest(
         when (fnum) {
             1 -> {
                 if (_present_testName && _val_testName.isNotEmpty()) {
-                    enc.writeString(1, _val_testName)
+                    enc.writeString1BTag((53).toByte(), _val_testName)
                 }
             }
             2 -> {
                 if (_present_messageType && _val_messageType.isNotEmpty()) {
-                    enc.writeString(2, _val_messageType)
+                    enc.writeString1BTag((85).toByte(), _val_messageType)
                 }
             }
             3 -> {
                 if (_present_tier && _val_tier != 0) {
-                    enc.writeSint32(3, _val_tier)
+                    enc.writeSint321BTag((99).toByte(), _val_tier)
                 }
             }
             4 -> {
                 if (_present_requestedOutputFormat && _val_requestedOutputFormat != 0) {
-                    enc.writeSint32(4, _val_requestedOutputFormat)
+                    enc.writeSint321BTag((-125).toByte(), _val_requestedOutputFormat)
                 }
             }
             5 -> {
@@ -497,22 +497,22 @@ public class OpaqueConformanceRequest(
             }
             6 -> {
                 if (_present_jsonPayload && _val_jsonPayload.isNotEmpty()) {
-                    enc.writeString(6, _val_jsonPayload)
+                    enc.writeString1BTag((-43).toByte(), _val_jsonPayload)
                 }
             }
             7 -> {
                 if (_present_selfDescribing && _val_selfDescribing) {
-                    enc.writeBool(7, _val_selfDescribing)
+                    enc.writeBool1BTag((-27).toByte(), (-25).toByte(), _val_selfDescribing)
                 }
             }
             8 -> {
                 if (_present_testOpaqueSplice && _val_testOpaqueSplice) {
-                    enc.writeBool(8, _val_testOpaqueSplice)
+                    enc.writeBool2BTag((522).toShort(), (526).toShort(), _val_testOpaqueSplice)
                 }
             }
             9 -> {
                 if (_present_testOpaqueSpliceShrink && _val_testOpaqueSpliceShrink) {
-                    enc.writeBool(9, _val_testOpaqueSpliceShrink)
+                    enc.writeBool2BTag((586).toShort(), (590).toShort(), _val_testOpaqueSpliceShrink)
                 }
             }
         }

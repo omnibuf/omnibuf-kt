@@ -102,22 +102,22 @@ public class OmniBufConformanceResponse {
 
     public fun encodeInto(enc: WireEncoder, deterministic: Boolean = false) {
         if (_parseError.isNotEmpty()) {
-            enc.writeString(1, _parseError)
+            enc.writeString1BTag((53).toByte(), _parseError)
         }
         if (_serializeError.isNotEmpty()) {
-            enc.writeString(2, _serializeError)
+            enc.writeString1BTag((85).toByte(), _serializeError)
         }
         if (_runtimeError.isNotEmpty()) {
-            enc.writeString(3, _runtimeError)
+            enc.writeString1BTag((117).toByte(), _runtimeError)
         }
         if (_skipped.isNotEmpty()) {
-            enc.writeString(4, _skipped)
+            enc.writeString1BTag((-107).toByte(), _skipped)
         }
         if (_omnibufPayload.isNotEmpty()) {
             enc.writeBytes(5, _omnibufPayload)
         }
         if (_jsonPayload.isNotEmpty()) {
-            enc.writeString(6, _jsonPayload)
+            enc.writeString1BTag((-43).toByte(), _jsonPayload)
         }
     }
 
@@ -346,22 +346,22 @@ public class OpaqueConformanceResponse(
         when (fnum) {
             1 -> {
                 if (_present_parseError && _val_parseError.isNotEmpty()) {
-                    enc.writeString(1, _val_parseError)
+                    enc.writeString1BTag((53).toByte(), _val_parseError)
                 }
             }
             2 -> {
                 if (_present_serializeError && _val_serializeError.isNotEmpty()) {
-                    enc.writeString(2, _val_serializeError)
+                    enc.writeString1BTag((85).toByte(), _val_serializeError)
                 }
             }
             3 -> {
                 if (_present_runtimeError && _val_runtimeError.isNotEmpty()) {
-                    enc.writeString(3, _val_runtimeError)
+                    enc.writeString1BTag((117).toByte(), _val_runtimeError)
                 }
             }
             4 -> {
                 if (_present_skipped && _val_skipped.isNotEmpty()) {
-                    enc.writeString(4, _val_skipped)
+                    enc.writeString1BTag((-107).toByte(), _val_skipped)
                 }
             }
             5 -> {
@@ -371,7 +371,7 @@ public class OpaqueConformanceResponse(
             }
             6 -> {
                 if (_present_jsonPayload && _val_jsonPayload.isNotEmpty()) {
-                    enc.writeString(6, _val_jsonPayload)
+                    enc.writeString1BTag((-43).toByte(), _val_jsonPayload)
                 }
             }
         }

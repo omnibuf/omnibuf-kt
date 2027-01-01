@@ -169,8 +169,40 @@ public class WireEncoder {
         pos = PrefixVarint.write(buf, pos, v)
     }
 
+    public fun writeUint1BTag(tag: Byte, v: Long) {
+        if (buf.size - pos < 10) growBuffer(pos.toLong() + 10L)
+        val dst = buf
+        val p = pos
+        dst[p] = tag
+        pos = PrefixVarint.write(dst, p + 1, v)
+    }
+
+    public fun writeUint2BTag(tagLE: Short, v: Long) {
+        if (buf.size - pos < 11) growBuffer(pos.toLong() + 11L)
+        val dst = buf
+        val p = pos
+        PrefixVarint.setShortLE(dst, p, tagLE)
+        pos = PrefixVarint.write(dst, p + 2, v)
+    }
+
     public fun writeUint32(fieldNumber: Int, v: Int) {
         writeUint(fieldNumber, v.toLong() and 0xFFFF_FFFFL)
+    }
+
+    public fun writeUint321BTag(tag: Byte, v: Int) {
+        if (buf.size - pos < 10) growBuffer(pos.toLong() + 10L)
+        val dst = buf
+        val p = pos
+        dst[p] = tag
+        pos = PrefixVarint.writeUint32(dst, p + 1, v)
+    }
+
+    public fun writeUint322BTag(tagLE: Short, v: Int) {
+        if (buf.size - pos < 11) growBuffer(pos.toLong() + 11L)
+        val dst = buf
+        val p = pos
+        PrefixVarint.setShortLE(dst, p, tagLE)
+        pos = PrefixVarint.writeUint32(dst, p + 2, v)
     }
 
     public fun writeSint(fieldNumber: Int, v: Long) {
@@ -179,10 +211,42 @@ public class WireEncoder {
         pos = PrefixVarint.write(buf, pos, PrefixVarint.encodeZigZag64(v))
     }
 
+    public fun writeSint1BTag(tag: Byte, v: Long) {
+        if (buf.size - pos < 10) growBuffer(pos.toLong() + 10L)
+        val dst = buf
+        val p = pos
+        dst[p] = tag
+        pos = PrefixVarint.write(dst, p + 1, PrefixVarint.encodeZigZag64(v))
+    }
+
+    public fun writeSint2BTag(tagLE: Short, v: Long) {
+        if (buf.size - pos < 11) growBuffer(pos.toLong() + 11L)
+        val dst = buf
+        val p = pos
+        PrefixVarint.setShortLE(dst, p, tagLE)
+        pos = PrefixVarint.write(dst, p + 2, PrefixVarint.encodeZigZag64(v))
+    }
+
     public fun writeSint32(fieldNumber: Int, v: Int) {
         ensureCapacity(18)
         writeTagUnchecked(fieldNumber, WireType.WIRE_SINT)
         pos = PrefixVarint.write(buf, pos, PrefixVarint.encodeZigZag32(v))
+    }
+
+    public fun writeSint321BTag(tag: Byte, v: Int) {
+        if (buf.size - pos < 10) growBuffer(pos.toLong() + 10L)
+        val dst = buf
+        val p = pos
+        dst[p] = tag
+        pos = PrefixVarint.write(dst, p + 1, PrefixVarint.encodeZigZag32(v))
+    }
+
+    public fun writeSint322BTag(tagLE: Short, v: Int) {
+        if (buf.size - pos < 11) growBuffer(pos.toLong() + 11L)
+        val dst = buf
+        val p = pos
+        PrefixVarint.setShortLE(dst, p, tagLE)
+        pos = PrefixVarint.write(dst, p + 2, PrefixVarint.encodeZigZag32(v))
     }
 
     public fun writeBool(fieldNumber: Int, v: Boolean) {
@@ -190,11 +254,40 @@ public class WireEncoder {
         writeTagUnchecked(fieldNumber, if (v) WireType.WIRE_BOOL_TRUE else WireType.WIRE_BOOL_FALSE)
     }
 
+    public fun writeBool1BTag(tagFalse: Byte, tagTrue: Byte, v: Boolean) {
+        if (buf.size - pos < 1) growBuffer(pos.toLong() + 1L)
+        buf[pos++] = if (v) tagTrue else tagFalse
+    }
+
+    public fun writeBool2BTag(tagFalseLE: Short, tagTrueLE: Short, v: Boolean) {
+        if (buf.size - pos < 2) growBuffer(pos.toLong() + 2L)
+        PrefixVarint.setShortLE(buf, pos, if (v) tagTrueLE else tagFalseLE)
+        pos += 2
+    }
+
     public fun writeFixed32(fieldNumber: Int, v: Int) {
         ensureCapacity(13)
         writeTagUnchecked(fieldNumber, WireType.WIRE_FIXED32)
         PrefixVarint.setIntLE(buf, pos, v)
         pos += 4
+    }
+
+    public fun writeFixed321BTag(tag: Byte, v: Int) {
+        if (buf.size - pos < 5) growBuffer(pos.toLong() + 5L)
+        val dst = buf
+        val p = pos
+        dst[p] = tag
+        PrefixVarint.setIntLE(dst, p + 1, v)
+        pos = p + 5
+    }
+
+    public fun writeFixed322BTag(tagLE: Short, v: Int) {
+        if (buf.size - pos < 6) growBuffer(pos.toLong() + 6L)
+        val dst = buf
+        val p = pos
+        PrefixVarint.setShortLE(dst, p, tagLE)
+        PrefixVarint.setIntLE(dst, p + 2, v)
+        pos = p + 6
     }
 
     public fun writeSfixed32(fieldNumber: Int, v: Int) {
@@ -211,6 +304,24 @@ public class WireEncoder {
         pos += 8
     }
 
+    public fun writeFixed641BTag(tag: Byte, v: Long) {
+        if (buf.size - pos < 9) growBuffer(pos.toLong() + 9L)
+        val dst = buf
+        val p = pos
+        dst[p] = tag
+        PrefixVarint.setLongLE(dst, p + 1, v)
+        pos = p + 9
+    }
+
+    public fun writeFixed642BTag(tagLE: Short, v: Long) {
+        if (buf.size - pos < 10) growBuffer(pos.toLong() + 10L)
+        val dst = buf
+        val p = pos
+        PrefixVarint.setShortLE(dst, p, tagLE)
+        PrefixVarint.setLongLE(dst, p + 2, v)
+        pos = p + 10
+    }
+
     public fun writeSfixed64(fieldNumber: Int, v: Long) {
         ensureCapacity(17)
         writeTagUnchecked(fieldNumber, WireType.WIRE_SFIXED64)
@@ -225,11 +336,156 @@ public class WireEncoder {
         pos += 4
     }
 
+    public fun writeFloat321BTag(tag: Byte, v: Float) {
+        writeFixed321BTag(tag, v.toRawBits())
+    }
+
+    public fun writeFloat322BTag(tagLE: Short, v: Float) {
+        writeFixed322BTag(tagLE, v.toRawBits())
+    }
+
     public fun writeFloat64(fieldNumber: Int, v: Double) {
         ensureCapacity(17)
         writeTagUnchecked(fieldNumber, WireType.WIRE_FLOAT64)
         PrefixVarint.setLongLE(buf, pos, v.toRawBits())
         pos += 8
+    }
+
+    public fun writeFloat641BTag(tag: Byte, v: Double) {
+        writeFixed641BTag(tag, v.toRawBits())
+    }
+
+    public fun writeFloat642BTag(tagLE: Short, v: Double) {
+        writeFixed642BTag(tagLE, v.toRawBits())
+    }
+
+    private fun writeStringPayloadDirect(s: String, n: Int) {
+        if (n <= 127) {
+            if (buf.size - pos < 1 + n) growBuffer(pos.toLong() + 1L + n.toLong())
+            val lenPos = pos
+            var p = lenPos + 1
+            val dst = buf
+            var allAscii = true
+            for (i in 0 until n) {
+                val c = s[i].code
+                if (c >= 0x80) {
+                    allAscii = false
+                    break
+                }
+                dst[p++] = c.toByte()
+            }
+            if (allAscii) {
+                dst[lenPos] = ((n shl 1) or 1).toByte()
+                pos = p
+                return
+            }
+        }
+        // Zero-temp-allocation direct UTF-8 encoding straight into `buf` with optimistic length prefix.
+        val maxUtf8Long = n.toLong() * 3L
+        val reservedHdr = if (n > PrefixVarint.MAX_4BYTE.toInt()) 9 else if (n >= 16_384) 4 else 2
+        if (maxUtf8Long <= 64L * 1024L * 1024L) {
+            ensureCapacityLong(pos.toLong() + reservedHdr.toLong() + maxUtf8Long)
+            val lenPos = pos
+            val payloadStart = lenPos + reservedHdr
+            val utf8Len = platformEncodeUtf8Into(s, buf, payloadStart)
+            if (reservedHdr == 2) {
+                if (utf8Len <= 127) {
+                    // Compact 1-byte length header
+                    buf[lenPos] = ((utf8Len shl 1) or 1).toByte()
+                    buf.copyInto(buf, lenPos + 1, payloadStart, payloadStart + utf8Len)
+                    pos = lenPos + 1 + utf8Len
+                    return
+                }
+                if (utf8Len <= PrefixVarint.MAX_2BYTE.toInt()) {
+                    PrefixVarint.writeOverlong2Byte(buf, lenPos, utf8Len)
+                    pos = payloadStart + utf8Len
+                    return
+                }
+                val actualHdr = PrefixVarint.encodedLength32(utf8Len)
+                ensureCapacity(actualHdr - 2)
+                buf.copyInto(buf, lenPos + actualHdr, payloadStart, payloadStart + utf8Len)
+                PrefixVarint.writeUint32(buf, lenPos, utf8Len)
+                pos = lenPos + actualHdr + utf8Len
+                return
+            }
+            if (reservedHdr == 4) {
+                if (utf8Len <= PrefixVarint.MAX_4BYTE.toInt()) {
+                    PrefixVarint.setIntLE(buf, lenPos, (utf8Len shl 3) or 4)
+                    pos = payloadStart + utf8Len
+                    return
+                }
+                ensureCapacity(5)
+                buf.copyInto(buf, lenPos + 9, payloadStart, payloadStart + utf8Len)
+                PrefixVarint.writeUint32(buf, lenPos, utf8Len)
+                pos = lenPos + 9 + utf8Len
+                return
+            }
+            PrefixVarint.writeUint32(buf, lenPos, utf8Len)
+            pos = payloadStart + utf8Len
+            return
+        }
+        val utf8 = platformEncodeUtf8Strict(s)
+        val utf8Len = utf8.size
+        val hdrLen = PrefixVarint.encodedLength32(utf8Len)
+        ensureCapacityLong(pos.toLong() + hdrLen.toLong() + utf8Len.toLong())
+        pos = PrefixVarint.writeUint32(buf, pos, utf8Len)
+        utf8.copyInto(buf, pos, 0, utf8Len)
+        pos += utf8Len
+    }
+
+    public fun writeString1BTag(tag: Byte, s: String) {
+        val n = s.length
+        if (n == 0) {
+            if (buf.size - pos < 2) growBuffer(pos.toLong() + 2L)
+            val dst = buf
+            val p = pos
+            dst[p] = tag
+            dst[p + 1] = 1
+            pos = p + 2
+            return
+        }
+        val dst = buf
+        val p = pos
+        if (n <= 512 && dst.size - p >= 10 + n * 3) {
+            dst[p] = tag
+            pos = platformWriteStringDirect(dst, p + 1, s)
+            return
+        }
+        writeString1BTagSlow(tag, s, n)
+    }
+
+    private fun writeString1BTagSlow(tag: Byte, s: String, n: Int) {
+        if (buf.size - pos < 1) growBuffer(pos.toLong() + 1L)
+        buf[pos++] = tag
+        writeStringPayloadDirect(s, n)
+    }
+
+    public fun writeString2BTag(tagLE: Short, s: String) {
+        val n = s.length
+        if (n == 0) {
+            if (buf.size - pos < 3) growBuffer(pos.toLong() + 3L)
+            val dst = buf
+            val p = pos
+            PrefixVarint.setShortLE(dst, p, tagLE)
+            dst[p + 2] = 1
+            pos = p + 3
+            return
+        }
+        val dst = buf
+        val p = pos
+        if (n <= 512 && dst.size - p >= 11 + n * 3) {
+            PrefixVarint.setShortLE(dst, p, tagLE)
+            pos = platformWriteStringDirect(dst, p + 2, s)
+            return
+        }
+        writeString2BTagSlow(tagLE, s, n)
+    }
+
+    private fun writeString2BTagSlow(tagLE: Short, s: String, n: Int) {
+        if (buf.size - pos < 2) growBuffer(pos.toLong() + 2L)
+        PrefixVarint.setShortLE(buf, pos, tagLE)
+        pos += 2
+        writeStringPayloadDirect(s, n)
     }
 
     public fun writeString(fieldNumber: Int, s: String) {
@@ -241,75 +497,29 @@ public class WireEncoder {
             buf[pos++] = 1
             return
         }
-        if (n <= 127) {
-            ensureCapacity(tagBytes + 1 + n)
-            val savedPos = pos
-            writeTagUnchecked(fieldNumber, WireType.WIRE_STRING)
-            val lenPos = pos++
-            var p = pos
-            val dst = buf
-            var allAscii = true
-            for (i in 0 until n) {
-                val c = s[i].code
-                if (c >= 0x80) {
-                    allAscii = false
-                    break
-                }
-                dst[p++] = c.toByte()
-            }
-            if (allAscii) {
-                dst[lenPos] = ((n shl 1) or 1).toByte()
-                pos = p
-                return
-            }
-            pos = savedPos
-        }
-        val utf8 = platformEncodeUtf8Strict(s)
-        val utf8Len = utf8.size
-        val hdrLen = PrefixVarint.encodedLength32(utf8Len)
-        ensureCapacityLong(pos.toLong() + tagBytes.toLong() + hdrLen.toLong() + utf8Len.toLong())
+        ensureCapacity(tagBytes)
         writeTagUnchecked(fieldNumber, WireType.WIRE_STRING)
-        pos = PrefixVarint.writeUint32(buf, pos, utf8Len)
-        utf8.copyInto(buf, pos, 0, utf8Len)
-        pos += utf8Len
+        if (n <= 512 && buf.size - pos >= 9 + n * 3) {
+            pos = platformWriteStringDirect(buf, pos, s)
+            return
+        }
+        writeStringPayloadDirect(s, n)
     }
 
     public fun writeStringElement(s: String) {
         val n = s.length
         if (n == 0) {
-            ensureCapacity(1)
+            if (buf.size - pos < 1) growBuffer(pos.toLong() + 1L)
             buf[pos++] = 1
             return
         }
-        if (n <= 127) {
-            ensureCapacity(1 + n)
-            val savedPos = pos
-            val lenPos = pos++
-            var p = pos
-            val dst = buf
-            var allAscii = true
-            for (i in 0 until n) {
-                val c = s[i].code
-                if (c >= 0x80) {
-                    allAscii = false
-                    break
-                }
-                dst[p++] = c.toByte()
-            }
-            if (allAscii) {
-                dst[lenPos] = ((n shl 1) or 1).toByte()
-                pos = p
-                return
-            }
-            pos = savedPos
+        val dst = buf
+        val p = pos
+        if (n <= 512 && dst.size - p >= 9 + n * 3) {
+            pos = platformWriteStringDirect(dst, p, s)
+            return
         }
-        val utf8 = platformEncodeUtf8Strict(s)
-        val utf8Len = utf8.size
-        val hdrLen = PrefixVarint.encodedLength32(utf8Len)
-        ensureCapacityLong(pos.toLong() + hdrLen.toLong() + utf8Len.toLong())
-        pos = PrefixVarint.writeUint32(buf, pos, utf8Len)
-        utf8.copyInto(buf, pos, 0, utf8Len)
-        pos += utf8Len
+        writeStringPayloadDirect(s, n)
     }
 
     public fun writeBytes(fieldNumber: Int, data: ByteArray) {
@@ -337,6 +547,70 @@ public class WireEncoder {
     // ========================================================================
     // Stackless Single-Pass Containers
     // ========================================================================
+
+    public fun beginSubMsg1BTag(tag: Byte): Int {
+        if (depth >= WireType.MAX_CONTAINER_DEPTH) {
+            throw OmniBufException(
+                "omnibuf: container nesting depth exceeds MaxNestingDepth (${WireType.MAX_CONTAINER_DEPTH})"
+            )
+        }
+        if (buf.size - pos < 3) growBuffer(pos.toLong() + 3L)
+        val p = pos
+        buf[p] = tag
+        val lenPos = p + 1
+        pos = lenPos + 2
+        depth++
+        return lenPos
+    }
+
+    public fun beginSubMsg2BTag(tagLE: Short): Int {
+        if (depth >= WireType.MAX_CONTAINER_DEPTH) {
+            throw OmniBufException(
+                "omnibuf: container nesting depth exceeds MaxNestingDepth (${WireType.MAX_CONTAINER_DEPTH})"
+            )
+        }
+        if (buf.size - pos < 4) growBuffer(pos.toLong() + 4L)
+        val p = pos
+        PrefixVarint.setShortLE(buf, p, tagLE)
+        val lenPos = p + 2
+        pos = lenPos + 2
+        depth++
+        return lenPos
+    }
+
+    public fun beginTypedArray1BTag(tag: Byte, elemWireType: Byte, count: Int): Int {
+        if (depth >= WireType.MAX_CONTAINER_DEPTH) {
+            throw OmniBufException(
+                "omnibuf: container nesting depth exceeds MaxNestingDepth (${WireType.MAX_CONTAINER_DEPTH})"
+            )
+        }
+        if (buf.size - pos < 13) growBuffer(pos.toLong() + 13L)
+        val dst = buf
+        val p = pos
+        dst[p] = tag
+        val lenPos = p + 1
+        dst[lenPos + 2] = elemWireType
+        pos = PrefixVarint.writeUint32(dst, lenPos + 3, count)
+        depth++
+        return lenPos
+    }
+
+    public fun beginTypedArray2BTag(tagLE: Short, elemWireType: Byte, count: Int): Int {
+        if (depth >= WireType.MAX_CONTAINER_DEPTH) {
+            throw OmniBufException(
+                "omnibuf: container nesting depth exceeds MaxNestingDepth (${WireType.MAX_CONTAINER_DEPTH})"
+            )
+        }
+        if (buf.size - pos < 14) growBuffer(pos.toLong() + 14L)
+        val dst = buf
+        val p = pos
+        PrefixVarint.setShortLE(dst, p, tagLE)
+        val lenPos = p + 2
+        dst[lenPos + 2] = elemWireType
+        pos = PrefixVarint.writeUint32(dst, lenPos + 3, count)
+        depth++
+        return lenPos
+    }
 
     public fun beginSubMsgFast(fieldNumber: Int, largeHint: Boolean = false): Int {
         if (fieldNumber < 0 || fieldNumber > WireType.MAX_FIELD_NUMBER) {

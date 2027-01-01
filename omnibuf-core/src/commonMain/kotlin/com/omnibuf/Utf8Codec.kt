@@ -48,12 +48,7 @@ public object Utf8Codec {
         }
         if (len == 0) return ""
         val end = off + len
-        var acc = 0
-        var idx = off
-        while (idx < end) {
-            acc = acc or buf[idx++].toInt()
-        }
-        if (acc >= 0) {
+        if (isPureAsciiFast(buf, off, len)) {
             return platformDecodeAscii(buf, off, len)
         }
         val chars = CharArray(len)
@@ -105,6 +100,28 @@ public object Utf8Codec {
             }
         }
         return chars.concatToString(0, outPos)
+    }
+
+    private fun isPureAsciiFast(buf: ByteArray, off: Int, len: Int): Boolean {
+        val end = off + len
+        if (len >= 8) {
+            var acc = PrefixVarint.getLongLE(buf, end - 8)
+            val last = end - 8
+            var i = off
+            while (i < last) {
+                acc = acc or PrefixVarint.getLongLE(buf, i)
+                i += 8
+            }
+            return (acc and -0x7F7F_7F7F_7F7F_7F80L) == 0L
+        }
+        if (len >= 4) {
+            return ((PrefixVarint.getIntLE(buf, off) or PrefixVarint.getIntLE(buf, end - 4)) and -0x7F7F_7F80) == 0
+        }
+        var m = buf[off].toInt()
+        if (len > 1) {
+            m = m or buf[off + 1].toInt() or buf[end - 1].toInt()
+        }
+        return m >= 0
     }
 
     public fun utf8ByteLength(s: String): Int {

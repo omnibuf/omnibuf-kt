@@ -255,51 +255,63 @@ public class OmniBufTestAllTypes {
 
     public fun encodeInto(enc: WireEncoder, deterministic: Boolean = false) {
         if (_f1Uint32 != 0) {
-            enc.writeUint32(1, _f1Uint32)
+            enc.writeUint321BTag((33).toByte(), _f1Uint32)
         }
         if (_f2Uint64 != 0L) {
-            enc.writeUint(2, _f2Uint64)
+            enc.writeUint1BTag((65).toByte(), _f2Uint64)
         }
         if (_f3Sint32 != 0) {
-            enc.writeSint32(3, _f3Sint32)
+            enc.writeSint321BTag((99).toByte(), _f3Sint32)
         }
         if (_f4Sint64 != 0L) {
-            enc.writeSint(4, _f4Sint64)
+            enc.writeSint1BTag((-125).toByte(), _f4Sint64)
         }
         if (_f5Bool) {
-            enc.writeBool(5, _f5Bool)
+            enc.writeBool1BTag((-91).toByte(), (-89).toByte(), _f5Bool)
         }
         if (_f6String.isNotEmpty()) {
-            enc.writeString(6, _f6String)
+            enc.writeString1BTag((-43).toByte(), _f6String)
         }
         if (_f7Bytes.isNotEmpty()) {
             enc.writeBytes(7, _f7Bytes)
         }
         getF8SubMsg()?.let { sub ->
-            val tok = enc.beginSubMsgFast(8)
+            val tok = enc.beginSubMsg2BTag((562).toShort())
             sub.encodeInto(enc, deterministic)
             enc.endContainerAt(tok)
         }
         if (_f9StringArr.isNotEmpty()) {
-            val tok = enc.beginTypedArrayFast(9, WireType.WIRE_STRING, _f9StringArr.size)
-            for (elem in _f9StringArr) {
-                enc.writeStringElement(elem)
+            val tok = enc.beginTypedArray2BTag((630).toShort(), WireType.WIRE_STRING.toByte(), _f9StringArr.size)
+            val list = _f9StringArr
+            var i = 0
+            val n = list.size
+            while (i < n) {
+                enc.writeStringElement(list[i])
+                i++
             }
             enc.endContainerAt(tok)
         }
         if (_f10Uint32Arr.isNotEmpty()) {
-            val tok = enc.beginTypedArrayFast(10, WireType.WIRE_UINT, _f10Uint32Arr.size)
-            for (elem in _f10Uint32Arr) {
-                enc.writeVarint(elem.toLong() and 0xFFFF_FFFFL)
+            val tok = enc.beginTypedArray2BTag((694).toShort(), WireType.WIRE_UINT.toByte(), _f10Uint32Arr.size)
+            val list = _f10Uint32Arr
+            var i = 0
+            val n = list.size
+            while (i < n) {
+                enc.writeVarint(list[i].toLong() and 0xFFFF_FFFFL)
+                i++
             }
             enc.endContainerAt(tok)
         }
         if (_f11SubMsgArr.isNotEmpty()) {
-            val tok = enc.beginTypedArrayFast(11, WireType.WIRE_SUB_MSG, _f11SubMsgArr.size)
-            for (elem in _f11SubMsgArr) {
+            val tok = enc.beginTypedArray2BTag((758).toShort(), WireType.WIRE_SUB_MSG.toByte(), _f11SubMsgArr.size)
+            val list = _f11SubMsgArr
+            var i = 0
+            val n = list.size
+            while (i < n) {
                 val eTok = enc.beginInlineSubMsgFast()
-                elem.encodeInto(enc, deterministic)
+                list[i].encodeInto(enc, deterministic)
                 enc.endContainerAt(eTok)
+                i++
             }
             enc.endContainerAt(tok)
         }
@@ -312,19 +324,19 @@ public class OmniBufTestAllTypes {
             enc.endContainerAt(tok)
         }
         if (_f13Float32.toRawBits() != 0) {
-            enc.writeFloat32(13, _f13Float32)
+            enc.writeFloat322BTag((866).toShort(), _f13Float32)
         }
         if (_f14Float64.toRawBits() != 0L) {
-            enc.writeFloat64(14, _f14Float64)
+            enc.writeFloat642BTag((934).toShort(), _f14Float64)
         }
         if (_f15Fixed32 != 0) {
-            enc.writeFixed32(15, _f15Fixed32)
+            enc.writeFixed322BTag((978).toShort(), _f15Fixed32)
         }
         if (_f16Fixed64 != 0L) {
-            enc.writeFixed64(16, _f16Fixed64)
+            enc.writeFixed642BTag((1046).toShort(), _f16Fixed64)
         }
         if (_f20OverflowStr.isNotEmpty()) {
-            enc.writeString(20, _f20OverflowStr)
+            enc.writeString2BTag((1322).toShort(), _f20OverflowStr)
         }
     }
 
@@ -411,6 +423,7 @@ public class OmniBufTestAllTypes {
                             if (_f9StringArr.size.toLong() + cnt.toLong() > dec.maxCollectionElements.toLong()) {
                                 throw OmniBufException("omnibuf: accumulated WireArray count exceeds maxCollectionElements")
                             }
+                            _f9StringArr.ensureCapacity(_f9StringArr.size + cnt)
                             for (i in 0 until cnt) {
                                 _f9StringArr.add(dec.readString())
                             }
@@ -429,6 +442,7 @@ public class OmniBufTestAllTypes {
                             if (_f10Uint32Arr.size.toLong() + cnt.toLong() > dec.maxCollectionElements.toLong()) {
                                 throw OmniBufException("omnibuf: accumulated WireArray count exceeds maxCollectionElements")
                             }
+                            _f10Uint32Arr.ensureCapacity(_f10Uint32Arr.size + cnt)
                             for (i in 0 until cnt) {
                                 _f10Uint32Arr.add(dec.readUint32())
                             }
@@ -447,6 +461,7 @@ public class OmniBufTestAllTypes {
                             if (_f11SubMsgArr.size.toLong() + cnt.toLong() > dec.maxCollectionElements.toLong()) {
                                 throw OmniBufException("omnibuf: accumulated WireArray count exceeds maxCollectionElements")
                             }
+                            _f11SubMsgArr.ensureCapacity(_f11SubMsgArr.size + cnt)
                             for (i in 0 until cnt) {
                                 val eLim = dec.readLengthPrefixedLimit(0)
                                 val elem = com.omnibuf.pb.conformance.OmniBufAllTypesSubMsg()
@@ -920,32 +935,32 @@ public class OpaqueTestAllTypes(
         when (fnum) {
             1 -> {
                 if (_present_f1Uint32 && _val_f1Uint32 != 0) {
-                    enc.writeUint32(1, _val_f1Uint32)
+                    enc.writeUint321BTag((33).toByte(), _val_f1Uint32)
                 }
             }
             2 -> {
                 if (_present_f2Uint64 && _val_f2Uint64 != 0L) {
-                    enc.writeUint(2, _val_f2Uint64)
+                    enc.writeUint1BTag((65).toByte(), _val_f2Uint64)
                 }
             }
             3 -> {
                 if (_present_f3Sint32 && _val_f3Sint32 != 0) {
-                    enc.writeSint32(3, _val_f3Sint32)
+                    enc.writeSint321BTag((99).toByte(), _val_f3Sint32)
                 }
             }
             4 -> {
                 if (_present_f4Sint64 && _val_f4Sint64 != 0L) {
-                    enc.writeSint(4, _val_f4Sint64)
+                    enc.writeSint1BTag((-125).toByte(), _val_f4Sint64)
                 }
             }
             5 -> {
                 if (_present_f5Bool && _val_f5Bool) {
-                    enc.writeBool(5, _val_f5Bool)
+                    enc.writeBool1BTag((-91).toByte(), (-89).toByte(), _val_f5Bool)
                 }
             }
             6 -> {
                 if (_present_f6String && _val_f6String.isNotEmpty()) {
-                    enc.writeString(6, _val_f6String)
+                    enc.writeString1BTag((-43).toByte(), _val_f6String)
                 }
             }
             7 -> {
@@ -1006,27 +1021,27 @@ public class OpaqueTestAllTypes(
             }
             13 -> {
                 if (_present_f13Float32 && _val_f13Float32.toRawBits() != 0) {
-                    enc.writeFloat32(13, _val_f13Float32)
+                    enc.writeFloat322BTag((866).toShort(), _val_f13Float32)
                 }
             }
             14 -> {
                 if (_present_f14Float64 && _val_f14Float64.toRawBits() != 0L) {
-                    enc.writeFloat64(14, _val_f14Float64)
+                    enc.writeFloat642BTag((934).toShort(), _val_f14Float64)
                 }
             }
             15 -> {
                 if (_present_f15Fixed32 && _val_f15Fixed32 != 0) {
-                    enc.writeFixed32(15, _val_f15Fixed32)
+                    enc.writeFixed322BTag((978).toShort(), _val_f15Fixed32)
                 }
             }
             16 -> {
                 if (_present_f16Fixed64 && _val_f16Fixed64 != 0L) {
-                    enc.writeFixed64(16, _val_f16Fixed64)
+                    enc.writeFixed642BTag((1046).toShort(), _val_f16Fixed64)
                 }
             }
             20 -> {
                 if (_present_f20OverflowStr && _val_f20OverflowStr.isNotEmpty()) {
-                    enc.writeString(20, _val_f20OverflowStr)
+                    enc.writeString2BTag((1322).toShort(), _val_f20OverflowStr)
                 }
             }
         }

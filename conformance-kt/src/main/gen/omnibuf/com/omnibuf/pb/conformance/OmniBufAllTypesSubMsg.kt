@@ -78,16 +78,16 @@ public class OmniBufAllTypesSubMsg {
 
     public fun encodeInto(enc: WireEncoder, deterministic: Boolean = false) {
         if (_id != 0) {
-            enc.writeUint32(1, _id)
+            enc.writeUint321BTag((33).toByte(), _id)
         }
         if (_label.isNotEmpty()) {
-            enc.writeString(2, _label)
+            enc.writeString1BTag((85).toByte(), _label)
         }
         if (_flag) {
-            enc.writeBool(3, _flag)
+            enc.writeBool1BTag((101).toByte(), (103).toByte(), _flag)
         }
         if (_score != 0L) {
-            enc.writeSint(4, _score)
+            enc.writeSint1BTag((-125).toByte(), _score)
         }
     }
 
@@ -262,22 +262,22 @@ public class OpaqueAllTypesSubMsg(
         when (fnum) {
             1 -> {
                 if (_present_id && _val_id != 0) {
-                    enc.writeUint32(1, _val_id)
+                    enc.writeUint321BTag((33).toByte(), _val_id)
                 }
             }
             2 -> {
                 if (_present_label && _val_label.isNotEmpty()) {
-                    enc.writeString(2, _val_label)
+                    enc.writeString1BTag((85).toByte(), _val_label)
                 }
             }
             3 -> {
                 if (_present_flag && _val_flag) {
-                    enc.writeBool(3, _val_flag)
+                    enc.writeBool1BTag((101).toByte(), (103).toByte(), _val_flag)
                 }
             }
             4 -> {
                 if (_present_score && _val_score != 0L) {
-                    enc.writeSint(4, _val_score)
+                    enc.writeSint1BTag((-125).toByte(), _val_score)
                 }
             }
         }

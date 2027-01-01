@@ -978,19 +978,30 @@ public object ProtocGenOmniBufKt {
 
         if (f.isRepeated) {
             sb.append("${indent}if (_${f.camelName}.isNotEmpty()) {\n")
+            val cntExpr = "_${f.camelName}.size"
             if (f.subMessage != null) {
-                sb.append("${indent}    val tok = enc.beginTypedArrayFast(${f.number}, WireType.WIRE_SUB_MSG, _${f.camelName}.size)\n")
-                sb.append("${indent}    for (elem in _${f.camelName}) {\n")
+                val beginExpr = emitBeginTypedArrayExpr(f.number, "WireType.WIRE_SUB_MSG", cntExpr)
+                sb.append("${indent}    val tok = $beginExpr\n")
+                sb.append("${indent}    val list = _${f.camelName}\n")
+                sb.append("${indent}    var i = 0\n")
+                sb.append("${indent}    val n = list.size\n")
+                sb.append("${indent}    while (i < n) {\n")
                 sb.append("${indent}        val eTok = enc.beginInlineSubMsgFast()\n")
-                sb.append("${indent}        elem.encodeInto(enc, deterministic)\n")
+                sb.append("${indent}        list[i].encodeInto(enc, deterministic)\n")
                 sb.append("${indent}        enc.endContainerAt(eTok)\n")
+                sb.append("${indent}        i++\n")
                 sb.append("${indent}    }\n")
                 sb.append("${indent}    enc.endContainerAt(tok)\n")
             } else {
                 val elemWT = wireTypeConst(f.proto.type)
-                sb.append("${indent}    val tok = enc.beginTypedArrayFast(${f.number}, $elemWT, _${f.camelName}.size)\n")
-                sb.append("${indent}    for (elem in _${f.camelName}) {\n")
-                sb.append("${indent}        ${emitWriteElementExpr(f.proto.type, "elem")}\n")
+                val beginExpr = emitBeginTypedArrayExpr(f.number, elemWT, cntExpr)
+                sb.append("${indent}    val tok = $beginExpr\n")
+                sb.append("${indent}    val list = _${f.camelName}\n")
+                sb.append("${indent}    var i = 0\n")
+                sb.append("${indent}    val n = list.size\n")
+                sb.append("${indent}    while (i < n) {\n")
+                sb.append("${indent}        ${emitWriteElementExpr(f.proto.type, "list[i]")}\n")
+                sb.append("${indent}        i++\n")
                 sb.append("${indent}    }\n")
                 sb.append("${indent}    enc.endContainerAt(tok)\n")
             }
@@ -999,8 +1010,9 @@ public object ProtocGenOmniBufKt {
         }
 
         if (f.subMessage != null) {
+            val beginSubExpr = emitBeginSubMsgExpr(f.number)
             sb.append("${indent}get${f.pascalName}()?.let { sub ->\n")
-            sb.append("${indent}    val tok = enc.beginSubMsgFast(${f.number})\n")
+            sb.append("${indent}    val tok = $beginSubExpr\n")
             sb.append("${indent}    sub.encodeInto(enc, deterministic)\n")
             sb.append("${indent}    enc.endContainerAt(tok)\n")
             sb.append("${indent}}\n")
@@ -1060,6 +1072,7 @@ public object ProtocGenOmniBufKt {
             sb.append("                            if (_${f.camelName}.size.toLong() + cnt.toLong() > dec.maxCollectionElements.toLong()) {\n")
             sb.append("                                throw OmniBufException(\"omnibuf: accumulated WireArray count exceeds maxCollectionElements\")\n")
             sb.append("                            }\n")
+            sb.append("                            _${f.camelName}.ensureCapacity(_${f.camelName}.size + cnt)\n")
             sb.append("                            for (i in 0 until cnt) {\n")
             if (f.subMessage != null) {
                 sb.append("                                val eLim = dec.readLengthPrefixedLimit(0)\n")
@@ -1514,19 +1527,83 @@ public object ProtocGenOmniBufKt {
         else -> "$expr != null"
     }
 
+    private fun tag1B(fnum: Int, wt: Int): String = "(${((((fnum shl 4) or wt) shl 1) or 1).toByte()}).toByte()"
+
+    private fun tag2B(fnum: Int, wt: Int): String = "(${((((fnum shl 4) or wt) shl 2) or 2).toShort()}).toShort()"
+
+    private fun emitBeginSubMsgExpr(fnum: Int): String = when (fnum) {
+        in 1..7 -> "enc.beginSubMsg1BTag(${tag1B(fnum, 12)})"
+        in 8..1023 -> "enc.beginSubMsg2BTag(${tag2B(fnum, 12)})"
+        else -> "enc.beginSubMsgFast($fnum)"
+    }
+
+    private fun emitBeginTypedArrayExpr(fnum: Int, elemWTConst: String, cntExpr: String): String = when (fnum) {
+        in 1..7 -> "enc.beginTypedArray1BTag(${tag1B(fnum, 13)}, $elemWTConst.toByte(), $cntExpr)"
+        in 8..1023 -> "enc.beginTypedArray2BTag(${tag2B(fnum, 13)}, $elemWTConst.toByte(), $cntExpr)"
+        else -> "enc.beginTypedArrayFast($fnum, $elemWTConst, $cntExpr)"
+    }
+
     private fun emitWriteFieldExpr(type: Type, fnum: Int, v: String): String = when (type) {
-        Type.TYPE_UINT32 -> "enc.writeUint32($fnum, $v)"
-        Type.TYPE_UINT64 -> "enc.writeUint($fnum, $v)"
-        Type.TYPE_INT32, Type.TYPE_SINT32, Type.TYPE_ENUM -> "enc.writeSint32($fnum, $v)"
-        Type.TYPE_INT64, Type.TYPE_SINT64 -> "enc.writeSint($fnum, $v)"
-        Type.TYPE_BOOL -> "enc.writeBool($fnum, $v)"
-        Type.TYPE_FIXED32 -> "enc.writeFixed32($fnum, $v)"
-        Type.TYPE_SFIXED32 -> "enc.writeSfixed32($fnum, $v)"
-        Type.TYPE_FLOAT -> "enc.writeFloat32($fnum, $v)"
-        Type.TYPE_FIXED64 -> "enc.writeFixed64($fnum, $v)"
-        Type.TYPE_SFIXED64 -> "enc.writeSfixed64($fnum, $v)"
-        Type.TYPE_DOUBLE -> "enc.writeFloat64($fnum, $v)"
-        Type.TYPE_STRING -> "enc.writeString($fnum, $v)"
+        Type.TYPE_UINT32 -> when (fnum) {
+            in 1..7 -> "enc.writeUint321BTag(${tag1B(fnum, 0)}, $v)"
+            in 8..1023 -> "enc.writeUint322BTag(${tag2B(fnum, 0)}, $v)"
+            else -> "enc.writeUint32($fnum, $v)"
+        }
+        Type.TYPE_UINT64 -> when (fnum) {
+            in 1..7 -> "enc.writeUint1BTag(${tag1B(fnum, 0)}, $v)"
+            in 8..1023 -> "enc.writeUint2BTag(${tag2B(fnum, 0)}, $v)"
+            else -> "enc.writeUint($fnum, $v)"
+        }
+        Type.TYPE_INT32, Type.TYPE_SINT32, Type.TYPE_ENUM -> when (fnum) {
+            in 1..7 -> "enc.writeSint321BTag(${tag1B(fnum, 1)}, $v)"
+            in 8..1023 -> "enc.writeSint322BTag(${tag2B(fnum, 1)}, $v)"
+            else -> "enc.writeSint32($fnum, $v)"
+        }
+        Type.TYPE_INT64, Type.TYPE_SINT64 -> when (fnum) {
+            in 1..7 -> "enc.writeSint1BTag(${tag1B(fnum, 1)}, $v)"
+            in 8..1023 -> "enc.writeSint2BTag(${tag2B(fnum, 1)}, $v)"
+            else -> "enc.writeSint($fnum, $v)"
+        }
+        Type.TYPE_BOOL -> when (fnum) {
+            in 1..7 -> "enc.writeBool1BTag(${tag1B(fnum, 2)}, ${tag1B(fnum, 3)}, $v)"
+            in 8..1023 -> "enc.writeBool2BTag(${tag2B(fnum, 2)}, ${tag2B(fnum, 3)}, $v)"
+            else -> "enc.writeBool($fnum, $v)"
+        }
+        Type.TYPE_FIXED32 -> when (fnum) {
+            in 1..7 -> "enc.writeFixed321BTag(${tag1B(fnum, 4)}, $v)"
+            in 8..1023 -> "enc.writeFixed322BTag(${tag2B(fnum, 4)}, $v)"
+            else -> "enc.writeFixed32($fnum, $v)"
+        }
+        Type.TYPE_SFIXED32 -> when (fnum) {
+            in 1..7 -> "enc.writeFixed321BTag(${tag1B(fnum, 6)}, $v)"
+            in 8..1023 -> "enc.writeFixed322BTag(${tag2B(fnum, 6)}, $v)"
+            else -> "enc.writeSfixed32($fnum, $v)"
+        }
+        Type.TYPE_FLOAT -> when (fnum) {
+            in 1..7 -> "enc.writeFloat321BTag(${tag1B(fnum, 8)}, $v)"
+            in 8..1023 -> "enc.writeFloat322BTag(${tag2B(fnum, 8)}, $v)"
+            else -> "enc.writeFloat32($fnum, $v)"
+        }
+        Type.TYPE_FIXED64 -> when (fnum) {
+            in 1..7 -> "enc.writeFixed641BTag(${tag1B(fnum, 5)}, $v)"
+            in 8..1023 -> "enc.writeFixed642BTag(${tag2B(fnum, 5)}, $v)"
+            else -> "enc.writeFixed64($fnum, $v)"
+        }
+        Type.TYPE_SFIXED64 -> when (fnum) {
+            in 1..7 -> "enc.writeFixed641BTag(${tag1B(fnum, 7)}, $v)"
+            in 8..1023 -> "enc.writeFixed642BTag(${tag2B(fnum, 7)}, $v)"
+            else -> "enc.writeSfixed64($fnum, $v)"
+        }
+        Type.TYPE_DOUBLE -> when (fnum) {
+            in 1..7 -> "enc.writeFloat641BTag(${tag1B(fnum, 9)}, $v)"
+            in 8..1023 -> "enc.writeFloat642BTag(${tag2B(fnum, 9)}, $v)"
+            else -> "enc.writeFloat64($fnum, $v)"
+        }
+        Type.TYPE_STRING -> when (fnum) {
+            in 1..7 -> "enc.writeString1BTag(${tag1B(fnum, 10)}, $v)"
+            in 8..1023 -> "enc.writeString2BTag(${tag2B(fnum, 10)}, $v)"
+            else -> "enc.writeString($fnum, $v)"
+        }
         Type.TYPE_BYTES -> "enc.writeBytes($fnum, $v)"
         else -> throw PluginValidationException("omnibuf: unsupported write field type $type")
     }

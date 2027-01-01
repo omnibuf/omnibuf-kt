@@ -114,12 +114,12 @@ Measured on Apple M1 Pro (Kotlin 2.2.10, OpenJDK 21.0.13, `PeerUpdate` canonical
 
 | Category | OmniBuf (Generated) | Protobuf (`protobuf-kotlin`) | `kotlinx.serialization.protobuf` | `kotlinx.serialization.json` |
 | --- | ---: | ---: | ---: | ---: |
-| Full Message Encode (`ns/op`) | 405 (365 B) | 310 (341 B) | 1,473 (355 B) | 2,635 (803 B) |
-| Full Message Decode (`ns/op`) | **713** | 1,063 | 2,883 | 5,560 |
-| Read Single Nested Field (`ns/op`) | **136** | 1,044 | 2,971 | 5,022 |
-| Selective Single-Field Mutation (`ns/op`) | **350** | 1,486 | 4,344 | 7,362 |
-| Large Embedded Message Encode (`ns/op`) | 9,153 (39,255 B) | 4,386 (39,227 B) | 13,177 (39,241 B) | 19,030 (39,681 B) |
-| Embedded Message Growth (`ns/op`) | **5,692** | 24,554 | 24,032 | 38,360 |
+| Full Message Encode (`ns/op`) | **206** (365 B) | 240 (341 B) | 1,126 (355 B) | 1,581 (803 B) |
+| Full Message Decode (`ns/op`) | **605** | 828 | 2,343 | 4,005 |
+| Read Single Nested Field (`ns/op`) | **103** | 811 | 2,371 | 3,961 |
+| Selective Single-Field Mutation (`ns/op`) | **268** | 1,145 | 3,286 | 5,729 |
+| Large Embedded Message Encode (`ns/op`) | 4,803 (39,255 B) | 3,775 (39,227 B) | 11,999 (39,241 B) | 15,138 (39,681 B) |
+| Embedded Message Growth (`ns/op`) | **4,369** | 19,017 | 19,836 | 30,983 |
 
 ## Development Commands
 

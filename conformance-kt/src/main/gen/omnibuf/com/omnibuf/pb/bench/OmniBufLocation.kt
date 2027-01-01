@@ -102,22 +102,22 @@ public class OmniBufLocation {
 
     public fun encodeInto(enc: WireEncoder, deterministic: Boolean = false) {
         if (_region.isNotEmpty()) {
-            enc.writeString(1, _region)
+            enc.writeString1BTag((53).toByte(), _region)
         }
         if (_datacenter.isNotEmpty()) {
-            enc.writeString(2, _datacenter)
+            enc.writeString1BTag((85).toByte(), _datacenter)
         }
         if (_city.isNotEmpty()) {
-            enc.writeString(3, _city)
+            enc.writeString1BTag((117).toByte(), _city)
         }
         if (_rack != 0) {
-            enc.writeUint32(4, _rack)
+            enc.writeUint321BTag((-127).toByte(), _rack)
         }
         if (_latitude.toRawBits() != 0) {
-            enc.writeFloat32(5, _latitude)
+            enc.writeFloat321BTag((-79).toByte(), _latitude)
         }
         if (_longitude.toRawBits() != 0) {
-            enc.writeFloat32(6, _longitude)
+            enc.writeFloat321BTag((-47).toByte(), _longitude)
         }
     }
 
@@ -346,32 +346,32 @@ public class OpaqueLocation(
         when (fnum) {
             1 -> {
                 if (_present_region && _val_region.isNotEmpty()) {
-                    enc.writeString(1, _val_region)
+                    enc.writeString1BTag((53).toByte(), _val_region)
                 }
             }
             2 -> {
                 if (_present_datacenter && _val_datacenter.isNotEmpty()) {
-                    enc.writeString(2, _val_datacenter)
+                    enc.writeString1BTag((85).toByte(), _val_datacenter)
                 }
             }
             3 -> {
                 if (_present_city && _val_city.isNotEmpty()) {
-                    enc.writeString(3, _val_city)
+                    enc.writeString1BTag((117).toByte(), _val_city)
                 }
             }
             4 -> {
                 if (_present_rack && _val_rack != 0) {
-                    enc.writeUint32(4, _val_rack)
+                    enc.writeUint321BTag((-127).toByte(), _val_rack)
                 }
             }
             5 -> {
                 if (_present_latitude && _val_latitude.toRawBits() != 0) {
-                    enc.writeFloat32(5, _val_latitude)
+                    enc.writeFloat321BTag((-79).toByte(), _val_latitude)
                 }
             }
             6 -> {
                 if (_present_longitude && _val_longitude.toRawBits() != 0) {
-                    enc.writeFloat32(6, _val_longitude)
+                    enc.writeFloat321BTag((-47).toByte(), _val_longitude)
                 }
             }
         }

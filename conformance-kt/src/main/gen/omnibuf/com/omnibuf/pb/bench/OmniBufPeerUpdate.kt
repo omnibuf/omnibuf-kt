@@ -178,53 +178,65 @@ public class OmniBufPeerUpdate {
 
     public fun encodeInto(enc: WireEncoder, deterministic: Boolean = false) {
         if (_asn != 0) {
-            enc.writeUint32(1, _asn)
+            enc.writeUint321BTag((33).toByte(), _asn)
         }
         if (_routerId.isNotEmpty()) {
-            enc.writeString(2, _routerId)
+            enc.writeString1BTag((85).toByte(), _routerId)
         }
         if (_active) {
-            enc.writeBool(3, _active)
+            enc.writeBool1BTag((101).toByte(), (103).toByte(), _active)
         }
         if (_uptimeSec != 0L) {
-            enc.writeUint(4, _uptimeSec)
+            enc.writeUint1BTag((-127).toByte(), _uptimeSec)
         }
         if (_rssiDbm != 0) {
-            enc.writeSint32(5, _rssiDbm)
+            enc.writeSint321BTag((-93).toByte(), _rssiDbm)
         }
         if (_cpuLoad.toRawBits() != 0L) {
-            enc.writeFloat64(6, _cpuLoad)
+            enc.writeFloat641BTag((-45).toByte(), _cpuLoad)
         }
         if (_tags.isNotEmpty()) {
-            val tok = enc.beginTypedArrayFast(7, WireType.WIRE_STRING, _tags.size)
-            for (elem in _tags) {
-                enc.writeStringElement(elem)
+            val tok = enc.beginTypedArray1BTag((-5).toByte(), WireType.WIRE_STRING.toByte(), _tags.size)
+            val list = _tags
+            var i = 0
+            val n = list.size
+            while (i < n) {
+                enc.writeStringElement(list[i])
+                i++
             }
             enc.endContainerAt(tok)
         }
         if (_prefixes.isNotEmpty()) {
-            val tok = enc.beginTypedArrayFast(8, WireType.WIRE_UINT, _prefixes.size)
-            for (elem in _prefixes) {
-                enc.writeVarint(elem.toLong() and 0xFFFF_FFFFL)
+            val tok = enc.beginTypedArray2BTag((566).toShort(), WireType.WIRE_UINT.toByte(), _prefixes.size)
+            val list = _prefixes
+            var i = 0
+            val n = list.size
+            while (i < n) {
+                enc.writeVarint(list[i].toLong() and 0xFFFF_FFFFL)
+                i++
             }
             enc.endContainerAt(tok)
         }
         getLocation()?.let { sub ->
-            val tok = enc.beginSubMsgFast(9)
+            val tok = enc.beginSubMsg2BTag((626).toShort())
             sub.encodeInto(enc, deterministic)
             enc.endContainerAt(tok)
         }
         if (_neighbors.isNotEmpty()) {
-            val tok = enc.beginTypedArrayFast(10, WireType.WIRE_SUB_MSG, _neighbors.size)
-            for (elem in _neighbors) {
+            val tok = enc.beginTypedArray2BTag((694).toShort(), WireType.WIRE_SUB_MSG.toByte(), _neighbors.size)
+            val list = _neighbors
+            var i = 0
+            val n = list.size
+            while (i < n) {
                 val eTok = enc.beginInlineSubMsgFast()
-                elem.encodeInto(enc, deterministic)
+                list[i].encodeInto(enc, deterministic)
                 enc.endContainerAt(eTok)
+                i++
             }
             enc.endContainerAt(tok)
         }
         if (_sequence != 0L) {
-            enc.writeUint(11, _sequence)
+            enc.writeUint2BTag((706).toShort(), _sequence)
         }
     }
 
@@ -294,6 +306,7 @@ public class OmniBufPeerUpdate {
                             if (_tags.size.toLong() + cnt.toLong() > dec.maxCollectionElements.toLong()) {
                                 throw OmniBufException("omnibuf: accumulated WireArray count exceeds maxCollectionElements")
                             }
+                            _tags.ensureCapacity(_tags.size + cnt)
                             for (i in 0 until cnt) {
                                 _tags.add(dec.readString())
                             }
@@ -312,6 +325,7 @@ public class OmniBufPeerUpdate {
                             if (_prefixes.size.toLong() + cnt.toLong() > dec.maxCollectionElements.toLong()) {
                                 throw OmniBufException("omnibuf: accumulated WireArray count exceeds maxCollectionElements")
                             }
+                            _prefixes.ensureCapacity(_prefixes.size + cnt)
                             for (i in 0 until cnt) {
                                 _prefixes.add(dec.readUint32())
                             }
@@ -340,6 +354,7 @@ public class OmniBufPeerUpdate {
                             if (_neighbors.size.toLong() + cnt.toLong() > dec.maxCollectionElements.toLong()) {
                                 throw OmniBufException("omnibuf: accumulated WireArray count exceeds maxCollectionElements")
                             }
+                            _neighbors.ensureCapacity(_neighbors.size + cnt)
                             for (i in 0 until cnt) {
                                 val eLim = dec.readLengthPrefixedLimit(0)
                                 val elem = com.omnibuf.pb.bench.OmniBufNeighbor()
@@ -644,32 +659,32 @@ public class OpaquePeerUpdate(
         when (fnum) {
             1 -> {
                 if (_present_asn && _val_asn != 0) {
-                    enc.writeUint32(1, _val_asn)
+                    enc.writeUint321BTag((33).toByte(), _val_asn)
                 }
             }
             2 -> {
                 if (_present_routerId && _val_routerId.isNotEmpty()) {
-                    enc.writeString(2, _val_routerId)
+                    enc.writeString1BTag((85).toByte(), _val_routerId)
                 }
             }
             3 -> {
                 if (_present_active && _val_active) {
-                    enc.writeBool(3, _val_active)
+                    enc.writeBool1BTag((101).toByte(), (103).toByte(), _val_active)
                 }
             }
             4 -> {
                 if (_present_uptimeSec && _val_uptimeSec != 0L) {
-                    enc.writeUint(4, _val_uptimeSec)
+                    enc.writeUint1BTag((-127).toByte(), _val_uptimeSec)
                 }
             }
             5 -> {
                 if (_present_rssiDbm && _val_rssiDbm != 0) {
-                    enc.writeSint32(5, _val_rssiDbm)
+                    enc.writeSint321BTag((-93).toByte(), _val_rssiDbm)
                 }
             }
             6 -> {
                 if (_present_cpuLoad && _val_cpuLoad.toRawBits() != 0L) {
-                    enc.writeFloat64(6, _val_cpuLoad)
+                    enc.writeFloat641BTag((-45).toByte(), _val_cpuLoad)
                 }
             }
             7 -> {
@@ -714,7 +729,7 @@ public class OpaquePeerUpdate(
             }
             11 -> {
                 if (_present_sequence && _val_sequence != 0L) {
-                    enc.writeUint(11, _val_sequence)
+                    enc.writeUint2BTag((706).toShort(), _val_sequence)
                 }
             }
         }

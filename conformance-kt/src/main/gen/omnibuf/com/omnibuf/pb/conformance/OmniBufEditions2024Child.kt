@@ -62,10 +62,10 @@ public class OmniBufEditions2024Child {
 
     public fun encodeInto(enc: WireEncoder, deterministic: Boolean = false) {
         if (hasId()) {
-            enc.writeSint32(1, _id)
+            enc.writeSint321BTag((35).toByte(), _id)
         }
         if (hasNote()) {
-            enc.writeString(2, _note)
+            enc.writeString1BTag((85).toByte(), _note)
         }
     }
 
@@ -194,12 +194,12 @@ public class OpaqueEditions2024Child(
         when (fnum) {
             1 -> {
                 if (_present_id) {
-                    enc.writeSint32(1, _val_id)
+                    enc.writeSint321BTag((35).toByte(), _val_id)
                 }
             }
             2 -> {
                 if (_present_note) {
-                    enc.writeString(2, _val_note)
+                    enc.writeString1BTag((85).toByte(), _val_note)
                 }
             }
         }

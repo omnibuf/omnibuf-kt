@@ -78,16 +78,16 @@ public class OmniBufNeighbor {
 
     public fun encodeInto(enc: WireEncoder, deterministic: Boolean = false) {
         if (_peerAsn != 0) {
-            enc.writeUint32(1, _peerAsn)
+            enc.writeUint321BTag((33).toByte(), _peerAsn)
         }
         if (_router.isNotEmpty()) {
-            enc.writeString(2, _router)
+            enc.writeString1BTag((85).toByte(), _router)
         }
         if (_latencyUs != 0) {
-            enc.writeUint32(3, _latencyUs)
+            enc.writeUint321BTag((97).toByte(), _latencyUs)
         }
         if (_established) {
-            enc.writeBool(4, _established)
+            enc.writeBool1BTag((-123).toByte(), (-121).toByte(), _established)
         }
     }
 
@@ -262,22 +262,22 @@ public class OpaqueNeighbor(
         when (fnum) {
             1 -> {
                 if (_present_peerAsn && _val_peerAsn != 0) {
-                    enc.writeUint32(1, _val_peerAsn)
+                    enc.writeUint321BTag((33).toByte(), _val_peerAsn)
                 }
             }
             2 -> {
                 if (_present_router && _val_router.isNotEmpty()) {
-                    enc.writeString(2, _val_router)
+                    enc.writeString1BTag((85).toByte(), _val_router)
                 }
             }
             3 -> {
                 if (_present_latencyUs && _val_latencyUs != 0) {
-                    enc.writeUint32(3, _val_latencyUs)
+                    enc.writeUint321BTag((97).toByte(), _val_latencyUs)
                 }
             }
             4 -> {
                 if (_present_established && _val_established) {
-                    enc.writeBool(4, _val_established)
+                    enc.writeBool1BTag((-123).toByte(), (-121).toByte(), _val_established)
                 }
             }
         }
