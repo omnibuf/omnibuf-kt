@@ -274,12 +274,18 @@ private class RootMessageEncoder(
     private val deterministic: Boolean,
     private val collectValueMeta: Boolean,
     private val schemaDepth: Int,
+    private val encodeDepth: Int = 0,
 ) : AbstractEncoder() {
     var builtValueMeta: SchemaMeta? = null
 
     override fun beginStructure(descriptor: SerialDescriptor): CompositeEncoder {
+        if (encodeDepth > WireDecoder.MAX_CONTAINER_DEPTH) {
+            throw OmniBufException(
+                "omnibuf: container nesting depth $encodeDepth exceeds MaxNestingDepth (${WireDecoder.MAX_CONTAINER_DEPTH})"
+            )
+        }
         val specs = extractFieldSpecs(descriptor)
-        return MessageCompositeEncoder(out, descriptor, specs, serializersModule, deterministic, collectValueMeta, schemaDepth) {
+        return MessageCompositeEncoder(out, descriptor, specs, serializersModule, deterministic, collectValueMeta, schemaDepth, encodeDepth) {
             builtValueMeta = it
         }
     }
@@ -293,6 +299,7 @@ private class MessageCompositeEncoder(
     private val deterministic: Boolean,
     private val collectValueMeta: Boolean,
     private val schemaDepth: Int,
+    private val encodeDepth: Int = 0,
     private val onMetaBuilt: ((SchemaMeta?) -> Unit)? = null,
 ) : CompositeEncoder {
 
@@ -439,9 +446,15 @@ private class MessageCompositeEncoder(
                     deterministic,
                     collectValueMeta,
                     schemaDepth + 2,
+                    encodeDepth + 1,
                 ) { childMeta -> recordChildMeta(spec.id, childMeta) }
                 serializer.serialize(collector, value)
                 if (collector.count == 0 && !explicitPresence) return
+                if (encodeDepth + 1 > WireDecoder.MAX_CONTAINER_DEPTH) {
+                    throw OmniBufException(
+                        "omnibuf: container nesting depth ${encodeDepth + 1} exceeds MaxNestingDepth (${WireDecoder.MAX_CONTAINER_DEPTH})"
+                    )
+                }
                 emitField(spec.id) { enc ->
                     val token = enc.beginTypedArrayFast(spec.id, collector.elemWireType, collector.count)
                     enc.writeRawBytes(collector.payloadBytes())
@@ -459,14 +472,25 @@ private class MessageCompositeEncoder(
                     deterministic,
                     collectValueMeta,
                     schemaDepth + 2,
+                    encodeDepth + 1,
                 ) { childMeta -> recordChildMeta(spec.id, childMeta) }
                 serializer.serialize(collector, value)
                 if (collector.entries.isEmpty() && !explicitPresence) return
+                if (encodeDepth + 1 > WireDecoder.MAX_CONTAINER_DEPTH) {
+                    throw OmniBufException(
+                        "omnibuf: container nesting depth ${encodeDepth + 1} exceeds MaxNestingDepth (${WireDecoder.MAX_CONTAINER_DEPTH})"
+                    )
+                }
                 emitField(spec.id) { enc ->
                     collector.writeFieldMap(enc, spec.id)
                 }
             }
             StructureKind.CLASS, StructureKind.OBJECT -> {
+                if (encodeDepth + 1 > WireDecoder.MAX_CONTAINER_DEPTH) {
+                    throw OmniBufException(
+                        "omnibuf: container nesting depth ${encodeDepth + 1} exceeds MaxNestingDepth (${WireDecoder.MAX_CONTAINER_DEPTH})"
+                    )
+                }
                 emitField(spec.id) { enc ->
                     val token = enc.beginSubMsgFast(spec.id)
                     val subRoot = RootMessageEncoder(
@@ -475,6 +499,7 @@ private class MessageCompositeEncoder(
                         deterministic,
                         collectValueMeta && schemaDepth + 3 <= WireDecoder.MAX_CONTAINER_DEPTH,
                         schemaDepth + 2,
+                        encodeDepth + 1,
                     )
                     serializer.serialize(subRoot, value)
                     enc.endContainerAt(token)
@@ -597,6 +622,7 @@ private class ListElementCollector(
     private val deterministic: Boolean,
     private val collectValueMeta: Boolean,
     private val childSchemaDepth: Int,
+    private val encodeDepth: Int = 1,
     private val onChildMeta: (SchemaMeta?) -> Unit,
 ) : AbstractEncoder() {
     val elemWireType: Int = resolveScalarWireType(elemDesc, wireKind)
@@ -706,6 +732,11 @@ private class ListElementCollector(
                 serializer.serialize(EnumElemEncoder(), value)
             }
             StructureKind.CLASS, StructureKind.OBJECT -> {
+                if (encodeDepth + 1 > WireDecoder.MAX_CONTAINER_DEPTH) {
+                    throw OmniBufException(
+                        "omnibuf: container nesting depth ${encodeDepth + 1} exceeds MaxNestingDepth (${WireDecoder.MAX_CONTAINER_DEPTH})"
+                    )
+                }
                 count++
                 val token = body.beginInlineSubMsgFast()
                 val subRoot = RootMessageEncoder(
@@ -714,12 +745,18 @@ private class ListElementCollector(
                     deterministic,
                     collectValueMeta && childSchemaDepth + 1 <= WireDecoder.MAX_CONTAINER_DEPTH,
                     childSchemaDepth,
+                    encodeDepth + 1,
                 )
                 serializer.serialize(subRoot, value)
                 body.endContainerAt(token)
                 onChildMeta(subRoot.builtValueMeta)
             }
             StructureKind.LIST -> {
+                if (encodeDepth + 1 > WireDecoder.MAX_CONTAINER_DEPTH) {
+                    throw OmniBufException(
+                        "omnibuf: container nesting depth ${encodeDepth + 1} exceeds MaxNestingDepth (${WireDecoder.MAX_CONTAINER_DEPTH})"
+                    )
+                }
                 count++
                 val nested = ListElementCollector(
                     elemDesc.getElementDescriptor(0),
@@ -728,6 +765,7 @@ private class ListElementCollector(
                     deterministic,
                     collectValueMeta,
                     childSchemaDepth,
+                    encodeDepth + 1,
                     onChildMeta,
                 )
                 serializer.serialize(nested, value)
@@ -736,6 +774,11 @@ private class ListElementCollector(
                 body.endContainerAt(token)
             }
             StructureKind.MAP -> {
+                if (encodeDepth + 1 > WireDecoder.MAX_CONTAINER_DEPTH) {
+                    throw OmniBufException(
+                        "omnibuf: container nesting depth ${encodeDepth + 1} exceeds MaxNestingDepth (${WireDecoder.MAX_CONTAINER_DEPTH})"
+                    )
+                }
                 count++
                 val nested = MapEntryCollector(
                     elemDesc.getElementDescriptor(0),
@@ -745,6 +788,7 @@ private class ListElementCollector(
                     deterministic,
                     collectValueMeta,
                     childSchemaDepth,
+                    encodeDepth + 1,
                     onChildMeta,
                 )
                 serializer.serialize(nested, value)
@@ -815,6 +859,7 @@ private class MapEntryCollector(
     private val deterministic: Boolean,
     private val collectValueMeta: Boolean,
     private val childSchemaDepth: Int,
+    private val encodeDepth: Int = 1,
     private val onChildMeta: (SchemaMeta?) -> Unit,
 ) : AbstractEncoder() {
     val keyWireType: Int = resolveScalarWireType(keyDesc, WireKind.DEFAULT)
@@ -1026,6 +1071,11 @@ private class MapEntryCollector(
                 recordVal(enc.toByteArray())
             }
             StructureKind.CLASS, StructureKind.OBJECT -> {
+                if (encodeDepth + 1 > WireDecoder.MAX_CONTAINER_DEPTH) {
+                    throw OmniBufException(
+                        "omnibuf: container nesting depth ${encodeDepth + 1} exceeds MaxNestingDepth (${WireDecoder.MAX_CONTAINER_DEPTH})"
+                    )
+                }
                 val enc = WireEncoder(64)
                 val token = enc.beginInlineSubMsgFast()
                 val subRoot = RootMessageEncoder(
@@ -1034,6 +1084,7 @@ private class MapEntryCollector(
                     deterministic,
                     collectValueMeta && childSchemaDepth + 1 <= WireDecoder.MAX_CONTAINER_DEPTH,
                     childSchemaDepth,
+                    encodeDepth + 1,
                 )
                 serializer.serialize(subRoot, value)
                 enc.endContainerAt(token)
@@ -1041,6 +1092,11 @@ private class MapEntryCollector(
                 recordVal(enc.toByteArray())
             }
             StructureKind.LIST -> {
+                if (encodeDepth + 1 > WireDecoder.MAX_CONTAINER_DEPTH) {
+                    throw OmniBufException(
+                        "omnibuf: container nesting depth ${encodeDepth + 1} exceeds MaxNestingDepth (${WireDecoder.MAX_CONTAINER_DEPTH})"
+                    )
+                }
                 val nested = ListElementCollector(
                     valDesc.getElementDescriptor(0),
                     WireKind.DEFAULT,
@@ -1048,6 +1104,7 @@ private class MapEntryCollector(
                     deterministic,
                     collectValueMeta,
                     childSchemaDepth,
+                    encodeDepth + 1,
                     onChildMeta,
                 )
                 serializer.serialize(nested, value)
@@ -1058,6 +1115,11 @@ private class MapEntryCollector(
                 recordVal(enc.toByteArray())
             }
             StructureKind.MAP -> {
+                if (encodeDepth + 1 > WireDecoder.MAX_CONTAINER_DEPTH) {
+                    throw OmniBufException(
+                        "omnibuf: container nesting depth ${encodeDepth + 1} exceeds MaxNestingDepth (${WireDecoder.MAX_CONTAINER_DEPTH})"
+                    )
+                }
                 val nested = MapEntryCollector(
                     valDesc.getElementDescriptor(0),
                     valDesc.getElementDescriptor(1),
@@ -1066,6 +1128,7 @@ private class MapEntryCollector(
                     deterministic,
                     collectValueMeta,
                     childSchemaDepth,
+                    encodeDepth + 1,
                     onChildMeta,
                 )
                 serializer.serialize(nested, value)

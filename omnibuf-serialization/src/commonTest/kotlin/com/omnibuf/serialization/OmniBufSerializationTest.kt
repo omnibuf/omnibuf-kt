@@ -2,6 +2,7 @@ package com.omnibuf.serialization
 
 import com.omnibuf.DecodeBlind
 import com.omnibuf.MarshalOptions
+import com.omnibuf.OmniBufException
 import com.omnibuf.SchemaMeta
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromByteArray
@@ -9,7 +10,18 @@ import kotlinx.serialization.encodeToByteArray
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
+
+@Serializable
+@OmniBufMessage(name = "DepthTreeNode")
+data class DepthTreeNode(
+    @OmniBufField(id = 1, name = "id") val id: UInt = 0u,
+    @OmniBufField(id = 4, name = "primary") val primary: DepthTreeNode? = null,
+    @OmniBufField(id = 5, name = "children") val children: List<DepthTreeNode>? = emptyList(),
+    @OmniBufField(id = 6, name = "branches") val branches: List<DepthTreeNode>? = emptyList(),
+    @OmniBufField(id = 7, name = "labels") val labels: Map<String, ULong>? = emptyMap(),
+)
 
 @Serializable
 @OmniBufMessage(name = "SampleChild")
@@ -92,5 +104,26 @@ class OmniBufSerializationTest {
         assertEquals(listOf("t1", "t2", "t3"), decoded.tags)
         assertEquals(mapOf("k1" to 10UL, "k2" to 99UL, "k3" to 30UL), decoded.labels)
         assertEquals(SampleChild(city = "FRA", rack = 7u), decoded.child)
+    }
+
+    @Test
+    fun treeNodeDepth32DecodesButReencodeThrowsMaxDepth() {
+        // Crucible regression 0496b18c0f86ef0b: 32 nested primary submessages (leaf id=1 at depth 32).
+        val hex = "9981997d997999759971996d996999659961995d995999559951994d99499945" +
+            "9941993d993999359931992d992999259921991d991999159911990d990999052103"
+        val depth32 = ByteArray(hex.length / 2) { i ->
+            hex.substring(i * 2, i * 2 + 2).toInt(16).toByte()
+        }
+
+        val decoded32 = OmniBuf.Deterministic.decodeFromByteArray<DepthTreeNode>(depth32)
+        assertFailsWith<OmniBufException> {
+            OmniBuf.Deterministic.encodeToByteArray(decoded32)
+        }
+
+        // Depth 31 (64 bytes): both decode and re-encode succeed cleanly.
+        val depth31 = depth32.copyOfRange(2, depth32.size)
+        val decoded31 = OmniBuf.Deterministic.decodeFromByteArray<DepthTreeNode>(depth31)
+        val reencoded31 = OmniBuf.Deterministic.encodeToByteArray(decoded31)
+        assertEquals(true, DecodeBlind.decodeBlindJson(reencoded31).isNotEmpty())
     }
 }

@@ -109,9 +109,9 @@ object ConformanceModels {
         @OmniBufField(id = 2, name = "name") val name: String = "",
         @OmniBufField(id = 3, wire = WireKind.SINT, name = "weight") val weight: Long = 0L,
         @OmniBufField(id = 4, name = "primary") val primary: TreeNode? = null,
-        @OmniBufField(id = 5, name = "children") val children: List<TreeNode>? = null,
-        @OmniBufField(id = 6, name = "branches") val branches: List<TreeNode>? = null,
-        @OmniBufField(id = 7, name = "labels") val labels: Map<String, ULong>? = null,
+        @OmniBufField(id = 5, name = "children") val children: List<TreeNode>? = emptyList(),
+        @OmniBufField(id = 6, name = "branches") val branches: List<TreeNode>? = emptyList(),
+        @OmniBufField(id = 7, name = "labels") val labels: Map<String, ULong>? = emptyMap(),
     )
 
     @Serializable
