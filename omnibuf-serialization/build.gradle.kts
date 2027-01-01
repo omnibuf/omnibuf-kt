@@ -35,7 +35,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":omnibuf-core"))
-            api("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.0")
+            api("org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
