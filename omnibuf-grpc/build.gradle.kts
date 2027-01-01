@@ -21,12 +21,12 @@ dependencies {
     api(project(":omnibuf-core"))
     api(project(":omnibuf-serialization"))
     api(project(":omnibuf-protobuf"))
-    compileOnly("io.grpc:grpc-api:1.72.0")
+    compileOnly("io.grpc:grpc-api:1.86.0")
 
     testImplementation(kotlin("test"))
-    testImplementation("io.grpc:grpc-api:1.72.0")
-    testImplementation("io.grpc:grpc-inprocess:1.72.0")
-    testImplementation("io.grpc:grpc-stub:1.72.0")
+    testImplementation("io.grpc:grpc-api:1.86.0")
+    testImplementation("io.grpc:grpc-inprocess:1.86.0")
+    testImplementation("io.grpc:grpc-stub:1.86.0")
 }
 
 tasks.test {
