@@ -1,6 +1,6 @@
 [tools]
 java = "temurin-21"
-gradle = "8.14.3"
+gradle = "8.14.9"
 go = "1.26"
 protobuf = "37.1"
 buf = "1.76.0"
