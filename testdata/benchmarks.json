@@ -1,6 +1,6 @@
 {
     "language": "kotlin",
-    "runtime": "Kotlin 2.2.10 / OpenJDK 21.0.13",
+    "runtime": "Kotlin 2.5.0 / OpenJDK 21.0.13",
     "platform": "darwin",
     "arch": "arm64",
     "cpu": "Apple M1 Pro",
@@ -14,40 +14,40 @@
                 {
                     "name": "OmniBuf (Generated)",
                     "nsPerOp": 206,
-                    "opsPerSec": 4842844,
+                    "opsPerSec": 4849291,
                     "wireBytes": 365,
                     "highlight": true,
                     "baseline": true
                 },
                 {
                     "name": "Protobuf (protobuf-kotlin)",
-                    "nsPerOp": 240,
-                    "opsPerSec": 4168582,
+                    "nsPerOp": 243,
+                    "opsPerSec": 4117646,
                     "wireBytes": 341
                 },
                 {
                     "name": "kotlinx.serialization.protobuf",
-                    "nsPerOp": 1126,
-                    "opsPerSec": 888154,
+                    "nsPerOp": 1162,
+                    "opsPerSec": 860384,
                     "wireBytes": 355
                 },
                 {
                     "name": "OmniBuf (Protobuf)",
-                    "nsPerOp": 1198,
-                    "opsPerSec": 834710,
+                    "nsPerOp": 1271,
+                    "opsPerSec": 787067,
                     "wireBytes": 365,
                     "highlight": true
                 },
                 {
                     "name": "kotlinx.serialization.json",
-                    "nsPerOp": 1581,
-                    "opsPerSec": 632530,
+                    "nsPerOp": 1864,
+                    "opsPerSec": 536482,
                     "wireBytes": 803
                 },
                 {
                     "name": "OmniBuf (kotlinx.serialization)",
-                    "nsPerOp": 1891,
-                    "opsPerSec": 528926,
+                    "nsPerOp": 1921,
+                    "opsPerSec": 520452,
                     "wireBytes": 365,
                     "highlight": true
                 }
@@ -60,37 +60,37 @@
             "results": [
                 {
                     "name": "OmniBuf (Generated)",
-                    "nsPerOp": 605,
-                    "opsPerSec": 1653096,
+                    "nsPerOp": 610,
+                    "opsPerSec": 1639181,
                     "highlight": true,
                     "baseline": true
                 },
                 {
                     "name": "Protobuf (protobuf-kotlin)",
-                    "nsPerOp": 828,
-                    "opsPerSec": 1207969
+                    "nsPerOp": 854,
+                    "opsPerSec": 1170560
                 },
                 {
                     "name": "OmniBuf (Protobuf)",
-                    "nsPerOp": 2030,
-                    "opsPerSec": 492587,
+                    "nsPerOp": 2079,
+                    "opsPerSec": 480891,
                     "highlight": true
                 },
                 {
                     "name": "kotlinx.serialization.protobuf",
-                    "nsPerOp": 2343,
-                    "opsPerSec": 426772
+                    "nsPerOp": 2398,
+                    "opsPerSec": 417067
                 },
                 {
                     "name": "OmniBuf (kotlinx.serialization)",
-                    "nsPerOp": 3082,
-                    "opsPerSec": 324439,
+                    "nsPerOp": 3116,
+                    "opsPerSec": 320970,
                     "highlight": true
                 },
                 {
                     "name": "kotlinx.serialization.json",
-                    "nsPerOp": 4005,
-                    "opsPerSec": 249666
+                    "nsPerOp": 4265,
+                    "opsPerSec": 234465
                 }
             ]
         },
@@ -101,25 +101,25 @@
             "results": [
                 {
                     "name": "OmniBuf (Generated)",
-                    "nsPerOp": 103,
-                    "opsPerSec": 9662380,
+                    "nsPerOp": 111,
+                    "opsPerSec": 8985388,
                     "highlight": true,
                     "baseline": true
                 },
                 {
                     "name": "Protobuf (protobuf-kotlin)",
-                    "nsPerOp": 811,
-                    "opsPerSec": 1233495
+                    "nsPerOp": 805,
+                    "opsPerSec": 1242741
                 },
                 {
                     "name": "kotlinx.serialization.protobuf",
-                    "nsPerOp": 2371,
-                    "opsPerSec": 421843
+                    "nsPerOp": 2393,
+                    "opsPerSec": 417934
                 },
                 {
                     "name": "kotlinx.serialization.json",
-                    "nsPerOp": 3961,
-                    "opsPerSec": 252451
+                    "nsPerOp": 4002,
+                    "opsPerSec": 249884
                 }
             ]
         },
@@ -130,25 +130,25 @@
             "results": [
                 {
                     "name": "OmniBuf (Generated)",
-                    "nsPerOp": 268,
-                    "opsPerSec": 3727802,
+                    "nsPerOp": 272,
+                    "opsPerSec": 3677614,
                     "highlight": true,
                     "baseline": true
                 },
                 {
                     "name": "Protobuf (protobuf-kotlin)",
-                    "nsPerOp": 1145,
-                    "opsPerSec": 873300
+                    "nsPerOp": 1157,
+                    "opsPerSec": 863956
                 },
                 {
                     "name": "kotlinx.serialization.protobuf",
-                    "nsPerOp": 3286,
-                    "opsPerSec": 304323
+                    "nsPerOp": 3400,
+                    "opsPerSec": 294091
                 },
                 {
                     "name": "kotlinx.serialization.json",
-                    "nsPerOp": 5729,
-                    "opsPerSec": 174562
+                    "nsPerOp": 5840,
+                    "opsPerSec": 171230
                 }
             ]
         },
@@ -159,42 +159,42 @@
             "results": [
                 {
                     "name": "Protobuf (protobuf-kotlin)",
-                    "nsPerOp": 3775,
-                    "opsPerSec": 264896,
+                    "nsPerOp": 3897,
+                    "opsPerSec": 256620,
                     "wireBytes": 39227
                 },
                 {
                     "name": "OmniBuf (Generated)",
-                    "nsPerOp": 4803,
-                    "opsPerSec": 208191,
+                    "nsPerOp": 5282,
+                    "opsPerSec": 189328,
                     "wireBytes": 39255,
                     "highlight": true,
                     "baseline": true
                 },
                 {
                     "name": "OmniBuf (Protobuf)",
-                    "nsPerOp": 10095,
-                    "opsPerSec": 99056,
+                    "nsPerOp": 10935,
+                    "opsPerSec": 91450,
                     "wireBytes": 39255,
                     "highlight": true
                 },
                 {
                     "name": "OmniBuf (kotlinx.serialization)",
-                    "nsPerOp": 11175,
-                    "opsPerSec": 89487,
+                    "nsPerOp": 11240,
+                    "opsPerSec": 88965,
                     "wireBytes": 39255,
                     "highlight": true
                 },
                 {
                     "name": "kotlinx.serialization.protobuf",
-                    "nsPerOp": 11999,
-                    "opsPerSec": 83338,
+                    "nsPerOp": 12234,
+                    "opsPerSec": 81742,
                     "wireBytes": 39241
                 },
                 {
                     "name": "kotlinx.serialization.json",
-                    "nsPerOp": 15138,
-                    "opsPerSec": 66060,
+                    "nsPerOp": 15271,
+                    "opsPerSec": 65485,
                     "wireBytes": 39681
                 }
             ]
@@ -206,25 +206,25 @@
             "results": [
                 {
                     "name": "OmniBuf (Generated)",
-                    "nsPerOp": 4369,
-                    "opsPerSec": 228865,
+                    "nsPerOp": 4773,
+                    "opsPerSec": 209515,
                     "highlight": true,
                     "baseline": true
                 },
                 {
                     "name": "Protobuf (protobuf-kotlin)",
-                    "nsPerOp": 19017,
-                    "opsPerSec": 52585
+                    "nsPerOp": 19831,
+                    "opsPerSec": 50427
                 },
                 {
                     "name": "kotlinx.serialization.protobuf",
-                    "nsPerOp": 19836,
-                    "opsPerSec": 50413
+                    "nsPerOp": 21993,
+                    "opsPerSec": 45468
                 },
                 {
                     "name": "kotlinx.serialization.json",
-                    "nsPerOp": 30983,
-                    "opsPerSec": 32276
+                    "nsPerOp": 31529,
+                    "opsPerSec": 31717
                 }
             ]
         }
