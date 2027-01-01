@@ -3,7 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     kotlin("multiplatform")
-    `maven-publish`
+    id("com.vanniktech.maven.publish")
 }
 
 kotlin {
@@ -53,14 +53,6 @@ kotlin {
         }
         val wasmJsMain by getting {
             dependsOn(nonJvmMain)
-        }
-    }
-}
-
-publishing {
-    publications.withType<MavenPublication> {
-        if (name == "kotlinMultiplatform") {
-            artifactId = "omnibuf-kt"
         }
     }
 }

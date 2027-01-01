@@ -5,10 +5,18 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version override (without leading v)'
+        type: string
+        default: ''
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   verify:
@@ -16,15 +24,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install tools via mise
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@v5
         with:
           install: true
 
       - name: Install conformance-runner
-        run: go install github.com/omnibuf/omnibuf-go/cmd/conformance-runner@latest
+        run: go install github.com/omnibuf/omnibuf-go/cmd/conformance-runner@v0.2.17
 
       - name: Run full verification suite
         run: just ci
@@ -37,20 +45,80 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install tools via mise
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@v5
         with:
           install: true
 
+      - name: Determine release version
+        id: version
+        run: |
+          if [[ -n "${{ inputs.version }}" ]]; then
+            echo "ver=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_REF_NAME:-}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then
+            echo "ver=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "ver=0.1.0" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Package protoc-gen-omnibuf-kt distribution
-        run: ./gradlew :protoc-gen-omnibuf-kt:distTar :protoc-gen-omnibuf-kt:distZip
+        run: |
+          ./gradlew :protoc-gen-omnibuf-kt:distTar :protoc-gen-omnibuf-kt:distZip -Pversion="${{ steps.version.outputs.ver }}" --no-daemon
+          (cd protoc-gen-omnibuf-kt/build/distributions && sha256sum protoc-gen-omnibuf-kt-* > checksums.txt)
+
+      - name: Upload distribution artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: protoc-gen-omnibuf-kt
+          path: |
+            protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt-*.tar
+            protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt-*.zip
+            protoc-gen-omnibuf-kt/build/distributions/checksums.txt
 
       - name: Upload GitHub Release assets
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt-*.tar
             protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt-*.zip
+            protoc-gen-omnibuf-kt/build/distributions/checksums.txt
+          generate_release_notes: true
+
+  publish-maven-central:
+    name: Publish KMP Artifacts to Maven Central
+    needs: verify
+    runs-on: macos-15
+    env:
+      ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_TOKEN }}
+      ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+      ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install tools via mise
+        uses: jdx/mise-action@v5
+        with:
+          install: true
+
+      - name: Determine release version
+        id: version
+        run: |
+          if [[ -n "${{ inputs.version }}" ]]; then
+            echo "ver=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${GITHUB_REF_NAME:-}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then
+            echo "ver=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "ver=0.1.0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stage publications locally (smoke check)
+        run: ./gradlew publishToMavenLocal -Pversion="${{ steps.version.outputs.ver }}" --no-daemon
+
+      - name: Publish signed artifacts to Sonatype Central Portal
+        if: env.ORG_GRADLE_PROJECT_mavenCentralUsername != '' && env.ORG_GRADLE_PROJECT_mavenCentralPassword != '' && env.ORG_GRADLE_PROJECT_signingInMemoryKey != ''
+        run: ./gradlew publishAndReleaseToMavenCentral -Pversion="${{ steps.version.outputs.ver }}" --no-configuration-cache --no-daemon
