@@ -1,0 +1,9 @@
+version: v2
+clean: true
+plugins:
+  - protoc_builtin: java
+    out: conformance-kt/src/main/gen/java
+  - protoc_builtin: kotlin
+    out: conformance-kt/src/main/gen/kotlin
+  - local: ./bin/protoc-gen-omnibuf-kt
+    out: conformance-kt/src/main/gen/omnibuf

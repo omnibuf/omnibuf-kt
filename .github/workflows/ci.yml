@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Kotlin Multiplatform Build, Test & Conformance
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install tools via mise
+        uses: jdx/mise-action@v2
+        with:
+          install: true
+
+      - name: Install conformance-runner
+        run: go install github.com/omnibuf/omnibuf-go/cmd/conformance-runner@latest
+
+      - name: Lint Protobuf schemas
+        run: buf lint && buf format -d --exit-code
+
+      - name: Build & verify KMP targets (JVM, Linux Native, JS, WasmJs)
+        run: |
+          ./gradlew \
+            :omnibuf-core:jvmTest :omnibuf-core:linuxX64Test :omnibuf-core:jsNodeTest :omnibuf-core:wasmJsNodeTest \
+            :omnibuf-serialization:jvmTest :omnibuf-serialization:linuxX64Test :omnibuf-serialization:jsNodeTest :omnibuf-serialization:wasmJsNodeTest \
+            :omnibuf-protobuf:test :omnibuf-grpc:test :protoc-gen-omnibuf-kt:test
+
+      - name: Run 4-tier OmniBuf v1 conformance suite
+        run: |
+          ./gradlew :conformance-kt:installDist --quiet
+          conformance-runner ./bin/conformance-kt
+
+      - name: Smoke-test PeerUpdate benchmarks
+        run: ./gradlew :benchmarks:run --args="--smoke" --quiet

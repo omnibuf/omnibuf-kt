@@ -1,0 +1,7 @@
+[tools]
+java = "temurin-21"
+gradle = "8.14.3"
+go = "1.26"
+protobuf = "36.2"
+buf = "1.75.0"
+just = "latest"

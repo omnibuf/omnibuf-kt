@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DIST="$ROOT/conformance-kt/build/install/conformance-kt/bin/conformance-kt"
+if [[ ! -x "$DIST" ]]; then
+    (cd "$ROOT" && ./gradlew :conformance-kt:installDist --quiet)
+fi
+exec "$DIST" "$@"

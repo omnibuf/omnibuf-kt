@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DIST="$ROOT/protoc-gen-omnibuf-kt/build/install/protoc-gen-omnibuf-kt/bin/protoc-gen-omnibuf-kt"
+if [[ ! -x "$DIST" ]]; then
+    (cd "$ROOT" && ./gradlew :protoc-gen-omnibuf-kt:installDist --quiet)
+fi
+exec "$DIST" "$@"
