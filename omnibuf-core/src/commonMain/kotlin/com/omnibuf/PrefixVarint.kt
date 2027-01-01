@@ -32,38 +32,16 @@ public object PrefixVarint {
         buf[pos + 1] = (iv ushr 8).toByte()
     }
 
-    public fun getIntLE(buf: ByteArray, pos: Int): Int =
-        (buf[pos].toInt() and 0xFF) or
-            ((buf[pos + 1].toInt() and 0xFF) shl 8) or
-            ((buf[pos + 2].toInt() and 0xFF) shl 16) or
-            ((buf[pos + 3].toInt() and 0xFF) shl 24)
+    public fun getIntLE(buf: ByteArray, pos: Int): Int = platformGetIntLE(buf, pos)
 
     public fun setIntLE(buf: ByteArray, pos: Int, v: Int) {
-        buf[pos] = v.toByte()
-        buf[pos + 1] = (v ushr 8).toByte()
-        buf[pos + 2] = (v ushr 16).toByte()
-        buf[pos + 3] = (v ushr 24).toByte()
+        platformSetIntLE(buf, pos, v)
     }
 
-    public fun getLongLE(buf: ByteArray, pos: Int): Long =
-        (buf[pos].toLong() and 0xFFL) or
-            ((buf[pos + 1].toLong() and 0xFFL) shl 8) or
-            ((buf[pos + 2].toLong() and 0xFFL) shl 16) or
-            ((buf[pos + 3].toLong() and 0xFFL) shl 24) or
-            ((buf[pos + 4].toLong() and 0xFFL) shl 32) or
-            ((buf[pos + 5].toLong() and 0xFFL) shl 40) or
-            ((buf[pos + 6].toLong() and 0xFFL) shl 48) or
-            ((buf[pos + 7].toLong() and 0xFFL) shl 56)
+    public fun getLongLE(buf: ByteArray, pos: Int): Long = platformGetLongLE(buf, pos)
 
     public fun setLongLE(buf: ByteArray, pos: Int, v: Long) {
-        buf[pos] = v.toByte()
-        buf[pos + 1] = (v ushr 8).toByte()
-        buf[pos + 2] = (v ushr 16).toByte()
-        buf[pos + 3] = (v ushr 24).toByte()
-        buf[pos + 4] = (v ushr 32).toByte()
-        buf[pos + 5] = (v ushr 40).toByte()
-        buf[pos + 6] = (v ushr 48).toByte()
-        buf[pos + 7] = (v ushr 56).toByte()
+        platformSetLongLE(buf, pos, v)
     }
 
     public fun encodedLength(v: Long): Int =

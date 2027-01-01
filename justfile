@@ -44,7 +44,13 @@ conformance:
 
 # Run the 6-category PeerUpdate benchmark suite and write testdata/benchmarks.json
 bench *args="":
-    ./gradlew :benchmarks:run --args="{{args}}" --quiet
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -n "{{args}}" ]]; then
+        ./gradlew :benchmarks:run --args="{{args}}" --quiet
+    else
+        ./gradlew :benchmarks:run --quiet
+    fi
 
 # Lint Protobuf schemas with buf
 lint:

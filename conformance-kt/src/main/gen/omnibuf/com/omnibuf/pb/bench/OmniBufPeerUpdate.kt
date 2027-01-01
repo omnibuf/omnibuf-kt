@@ -168,7 +168,7 @@ public class OmniBufPeerUpdate {
     }
 
     public fun encodeOmniBuf(options: MarshalOptions = MarshalOptions.DEFAULT): ByteArray {
-        val enc = WireEncoder()
+        val enc = WireEncoder.acquire()
         if (options.selfDescribing) {
             buildSchemaMetaForValue(this, 1)?.writeField0(enc, options.deterministic)
         }

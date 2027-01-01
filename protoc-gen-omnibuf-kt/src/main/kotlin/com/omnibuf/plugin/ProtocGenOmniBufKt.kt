@@ -814,7 +814,7 @@ public object ProtocGenOmniBufKt {
 
         // encodeOmniBuf / encodeInto
         sb.append("    public fun encodeOmniBuf(options: MarshalOptions = MarshalOptions.DEFAULT): ByteArray {\n")
-        sb.append("        val enc = WireEncoder()\n")
+        sb.append("        val enc = WireEncoder.acquire()\n")
         sb.append("        if (options.selfDescribing) {\n")
         sb.append("            buildSchemaMetaForValue(this, 1)?.writeField0(enc, options.deterministic)\n")
         sb.append("        }\n")

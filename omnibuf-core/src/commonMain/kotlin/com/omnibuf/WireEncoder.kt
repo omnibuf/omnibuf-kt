@@ -247,6 +247,7 @@ public class WireEncoder {
             writeTagUnchecked(fieldNumber, WireType.WIRE_STRING)
             val lenPos = pos++
             var p = pos
+            val dst = buf
             var allAscii = true
             for (i in 0 until n) {
                 val c = s[i].code
@@ -254,10 +255,10 @@ public class WireEncoder {
                     allAscii = false
                     break
                 }
-                buf[p++] = c.toByte()
+                dst[p++] = c.toByte()
             }
             if (allAscii) {
-                buf[lenPos] = ((n shl 1) or 1).toByte()
+                dst[lenPos] = ((n shl 1) or 1).toByte()
                 pos = p
                 return
             }
@@ -285,6 +286,7 @@ public class WireEncoder {
             val savedPos = pos
             val lenPos = pos++
             var p = pos
+            val dst = buf
             var allAscii = true
             for (i in 0 until n) {
                 val c = s[i].code
@@ -292,10 +294,10 @@ public class WireEncoder {
                     allAscii = false
                     break
                 }
-                buf[p++] = c.toByte()
+                dst[p++] = c.toByte()
             }
             if (allAscii) {
-                buf[lenPos] = ((n shl 1) or 1).toByte()
+                dst[lenPos] = ((n shl 1) or 1).toByte()
                 pos = p
                 return
             }
@@ -653,6 +655,8 @@ public class WireEncoder {
                 is Number -> v.toLong()
                 else -> throw OmniBufException("omnibuf: expected signed integer map key, got ${v?.let { it::class }}")
             }
+
+        public fun acquire(): WireEncoder = platformAcquireEncoder()
 
         private fun toSignedKeyInt(v: Any?): Int =
             when (v) {

@@ -99,9 +99,41 @@ public class WireDecoder(
     }
 
     public fun readVarint(): Long {
-        val d = PrefixVarint.decode(buffer, position, limit)
-        position += d.bytesRead
-        return d.value
+        val p = position
+        val lim = limit
+        if (p >= lim) {
+            throw OmniBufException("omnibuf: unexpected EOF reading prefix-varint")
+        }
+        val b = buffer
+        val b0 = b[p].toInt() and 0xFF
+        if ((b0 and 1) != 0) {
+            position = p + 1
+            return (b0 ushr 1).toLong()
+        }
+        if ((b0 and 2) != 0) {
+            if (lim - p < 2) {
+                throw OmniBufException("omnibuf: truncated 2-byte prefix-varint")
+            }
+            position = p + 2
+            return (((b0 or ((b[p + 1].toInt() and 0xFF) shl 8))) ushr 2).toLong()
+        }
+        if ((b0 and 4) != 0) {
+            if (lim - p < 4) {
+                throw OmniBufException("omnibuf: truncated 4-byte prefix-varint")
+            }
+            position = p + 4
+            return (PrefixVarint.getIntLE(b, p) ushr 3).toLong()
+        }
+        if (b0 == 0) {
+            if (lim - p < 9) {
+                throw OmniBufException("omnibuf: truncated 9-byte prefix-varint")
+            }
+            position = p + 9
+            return PrefixVarint.getLongLE(b, p + 1)
+        }
+        throw OmniBufException(
+            "omnibuf: reserved prefix-varint marker 0x${b0.toString(16).padStart(2, '0')}"
+        )
     }
 
     public fun readTag(): Long {
