@@ -17,15 +17,17 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install tools via mise
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@v5
         with:
           install: true
 
       - name: Install conformance-runner
-        run: go install github.com/omnibuf/omnibuf-go/cmd/conformance-runner@latest
+        run: |
+          go install github.com/omnibuf/omnibuf-go/cmd/conformance-runner@v0.2.19
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Lint Protobuf schemas
         run: buf lint && buf format -d --exit-code
