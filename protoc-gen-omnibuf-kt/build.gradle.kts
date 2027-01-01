@@ -22,7 +22,7 @@ application {
 
 dependencies {
     implementation(project(":omnibuf-core"))
-    implementation("com.google.protobuf:protobuf-java:4.36.2")
+    implementation("com.google.protobuf:protobuf-java:4.37.1")
 
     testImplementation(kotlin("test"))
 }

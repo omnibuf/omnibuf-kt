@@ -18,8 +18,8 @@ java {
 
 dependencies {
     api(project(":omnibuf-core"))
-    api("com.google.protobuf:protobuf-java:4.36.2")
-    api("com.google.protobuf:protobuf-kotlin:4.36.2")
+    api("com.google.protobuf:protobuf-java:4.37.1")
+    api("com.google.protobuf:protobuf-kotlin:4.37.1")
 
     testImplementation(kotlin("test"))
 }
