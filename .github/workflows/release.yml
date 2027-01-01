@@ -66,15 +66,17 @@ jobs:
       - name: Package protoc-gen-omnibuf-kt distribution
         run: |
           ./gradlew :protoc-gen-omnibuf-kt:distTar :protoc-gen-omnibuf-kt:distZip -Pversion="${{ steps.version.outputs.ver }}" --no-daemon
-          (cd protoc-gen-omnibuf-kt/build/distributions && sha256sum protoc-gen-omnibuf-kt-* > checksums.txt)
+          cp "protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt-${{ steps.version.outputs.ver }}.tar" protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt.tar
+          cp "protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt-${{ steps.version.outputs.ver }}.zip" protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt.zip
+          (cd protoc-gen-omnibuf-kt/build/distributions && sha256sum protoc-gen-omnibuf-kt*.tar protoc-gen-omnibuf-kt*.zip > checksums.txt)
 
       - name: Upload distribution artifact
         uses: actions/upload-artifact@v7
         with:
           name: protoc-gen-omnibuf-kt
           path: |
-            protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt-*.tar
-            protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt-*.zip
+            protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt*.tar
+            protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt*.zip
             protoc-gen-omnibuf-kt/build/distributions/checksums.txt
 
       - name: Upload GitHub Release assets
@@ -82,8 +84,8 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt-*.tar
-            protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt-*.zip
+            protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt*.tar
+            protoc-gen-omnibuf-kt/build/distributions/protoc-gen-omnibuf-kt*.zip
             protoc-gen-omnibuf-kt/build/distributions/checksums.txt
           generate_release_notes: true
 
