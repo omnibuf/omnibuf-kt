@@ -28,7 +28,7 @@ dependencies {
     implementation(project(":conformance-kt"))
     implementation("com.google.protobuf:protobuf-java:4.37.1")
     implementation("com.google.protobuf:protobuf-kotlin:4.37.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-protobuf:1.8.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-protobuf:1.13.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     testImplementation(kotlin("test"))
