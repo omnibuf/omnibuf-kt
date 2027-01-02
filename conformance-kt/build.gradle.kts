@@ -33,8 +33,8 @@ dependencies {
     implementation(project(":omnibuf-core"))
     implementation(project(":omnibuf-serialization"))
     implementation(project(":omnibuf-protobuf"))
-    implementation("com.google.protobuf:protobuf-java:4.36.2")
-    implementation("com.google.protobuf:protobuf-kotlin:4.36.2")
+    implementation("com.google.protobuf:protobuf-java:4.37.1")
+    implementation("com.google.protobuf:protobuf-kotlin:4.37.1")
 
     testImplementation(kotlin("test"))
 }
